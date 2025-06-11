@@ -22,10 +22,8 @@ public class HomeFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater,
                              ViewGroup container, Bundle savedInstanceState) {
         binding = FragmentHomeBinding.inflate(inflater, container, false);
-        View root = binding.getRoot();
-        View v = inflater.inflate(R.layout.fragment_home, container, false);
 
-        return root;
+        return binding.getRoot();
     }
 
     @Override

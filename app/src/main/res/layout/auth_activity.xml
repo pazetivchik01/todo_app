@@ -48,6 +48,8 @@
             android:foregroundTint="@color/black"
             android:textColorHint="@color/black"
             app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
             >
 
             <com.google.android.material.textfield.TextInputEditText
@@ -70,6 +72,8 @@
             app:startIconTint="@android:color/black"
             app:endIconTint="@android:color/black"
             android:foregroundTint="@color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
             >
 
             <com.google.android.material.textfield.TextInputEditText

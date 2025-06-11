@@ -7,6 +7,7 @@
     android:layout_height="wrap_content"
     android:layout_margin="8dp"
     app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="#abffff"
     app:cardElevation="4dp">
 
     <LinearLayout
@@ -37,6 +38,7 @@
                 android:layout_centerVertical="true"
                 android:textSize="18sp"
                 android:textStyle="bold"
+                android:textColor="@color/black"
                 android:text="еуые"/>
 
             <ImageView
@@ -100,6 +102,7 @@
                 android:id="@+id/count_person"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:textColor="#7A7A7A"
                 android:text="2">
 
             </TextView>
@@ -109,7 +112,7 @@
                 android:layout_height="wrap_content"
                 android:src="@drawable/account"
                 android:layout_gravity="center_vertical"
-                android:tint="#7A7A7A">
+                app:tint="#7A7A7A">
 
             </ImageView>
         </LinearLayout>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/dialog_filter.xml -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="#abffff"
+    app:cardElevation="4dp"
+    android:layout_gravity="center">
+
+    <LinearLayout
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Фильтры"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center"/>
+
+        <RadioGroup
+            android:id="@+id/filter_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp">
+
+            <CheckBox
+                android:id="@+id/filter_important"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Важные"/>
+
+            <CheckBox
+                android:id="@+id/filter_completed"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Выполненые"/>
+
+            <CheckBox
+                android:id="@+id/filter_expired"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Просроченные"/>
+            <CheckBox
+                android:id="@+id/filter_active"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="В работе"/>
+            <CheckBox
+                android:id="@+id/filter_planned"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Запланированые"/>
+        </RadioGroup>
+
+        <Spinner
+            android:id="@+id/staffSpinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            >
+
+        </Spinner>
+
+        <Button
+            android:id="@+id/btn_apply"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="Применить"/>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>
