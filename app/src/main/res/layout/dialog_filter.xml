@@ -23,56 +23,99 @@
             android:text="Фильтры"
             android:textSize="18sp"
             android:textStyle="bold"
-            android:gravity="center"/>
+            android:gravity="center"
+            android:textColor="@color/black"/>
 
-        <RadioGroup
-            android:id="@+id/filter_group"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp">
 
             <CheckBox
                 android:id="@+id/filter_important"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Важные"/>
+                android:text="Важные"
+                android:textColor="@color/black"/>
 
             <CheckBox
                 android:id="@+id/filter_completed"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Выполненые"/>
+                android:text="Выполненые"
+                android:textColor="@color/black"/>
 
             <CheckBox
                 android:id="@+id/filter_expired"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Просроченные"/>
+                android:text="Просроченные"
+                android:textColor="@color/black"/>
             <CheckBox
                 android:id="@+id/filter_active"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="В работе"/>
+                android:text="В работе"
+                android:textColor="@color/black"/>
             <CheckBox
                 android:id="@+id/filter_planned"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Запланированые"/>
-        </RadioGroup>
+                android:text="Запланированые"
+                android:textColor="@color/black"/>
+
 
         <Spinner
             android:id="@+id/staffSpinner"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/black"
             >
 
         </Spinner>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <Button
+                android:id="@+id/startDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="дата начала"
+                android:textSize="12dp"
+                android:textColor="@color/white">
+
+            </Button>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="—"
+                android:textColor="@color/black">
+            </TextView>
+
+            <Button
+                android:id="@+id/endDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="дата конца"
+                android:textSize="12dp"
+                android:textColor="@color/white">
+            </Button>
+
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/btn_clear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/white"
+            android:text="Сбросить"/>
         <Button
             android:id="@+id/btn_apply"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:textColor="@color/white"
             android:text="Применить"/>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+    <resources>
+        <string-array name="staff_array">
+            <item>Все сотрудники</item>
+            <item>Иванов И.И.</item>
+            <item>Петров П.П.</item>
+            <item>Сидоров С.С.</item>
+        </string-array>
+    </resources>
