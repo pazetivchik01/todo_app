@@ -35,7 +35,10 @@ android {
 }
 
 dependencies {
-//    implementation(com.google.android.material:material:1.9.0")
+    implementation("org.mindrot:jbcrypt:0.4")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation(libs.material.spinner)
     implementation(libs.appcompat)
     implementation(libs.material)

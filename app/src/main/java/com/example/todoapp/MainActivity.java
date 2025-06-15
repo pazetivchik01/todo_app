@@ -21,16 +21,21 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.todoapp.databinding.ActivityMainBinding;
 
+import retrofit2.Retrofit;
+import retrofit2.converter.gson.GsonConverterFactory;
+
 public class MainActivity extends AppCompatActivity implements FilterDialog.FilterListener {
 
     private AppBarConfiguration mAppBarConfiguration;
     boolean isLoggedIn;
     private Button filterBut;
+    public Retrofit retrofit;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        init_retrofit();
 
         is_login();
 
@@ -39,6 +44,8 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarMain.toolbar);
+
+        binding.appBarMain.fab.setImageDrawable(getDrawable(R.drawable.refresh));
         binding.appBarMain.fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
@@ -61,6 +68,13 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
 
+    }
+
+    private void init_retrofit() {
+        retrofit = new Retrofit.Builder()
+                .baseUrl("http://192.167.1.4:5131/api/") //Базовая часть адреса
+                .addConverterFactory(GsonConverterFactory.create()) //Конвертер, необходимый для преобразования JSON'а в объекты
+                .build();
     }
 
     @Override
@@ -120,12 +134,16 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
                 || super.onSupportNavigateUp();
     }
     private void is_login (){
-        SharedPreferences prefs = getSharedPreferences("app_prefs", MODE_PRIVATE);
-        isLoggedIn = prefs.getBoolean("is_logged_in", false);
-        if (!isLoggedIn) {
-            Intent auth = new Intent(MainActivity.this, Auth_activity.class);
-            auth.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(auth);
+        SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
+        String token = preferences.getString("token", null);
+
+        if (token != null) { // create check func
+            // Пользователь авторизован
+            startActivity(new Intent(this, MainActivity.class));
+        } else {
+            // Нужна авторизация
+            startActivity(new Intent(this, Auth_activity.class));
         }
+        finish();
     }
 }
