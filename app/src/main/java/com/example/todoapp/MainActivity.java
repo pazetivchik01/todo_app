@@ -1,24 +1,15 @@
 package com.example.todoapp;
 
-import static java.security.AccessController.getContext;
-
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import android.view.Gravity;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.Menu;
-import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.Button;
-import android.widget.CheckBox;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.Toast;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.navigation.NavigationView;
 
 import androidx.navigation.NavController;
@@ -33,7 +24,6 @@ import com.example.todoapp.databinding.ActivityMainBinding;
 public class MainActivity extends AppCompatActivity implements FilterDialog.FilterListener {
 
     private AppBarConfiguration mAppBarConfiguration;
-    private ActivityMainBinding binding;
     boolean isLoggedIn;
     private Button filterBut;
 
@@ -44,7 +34,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
         is_login();
 
-        binding = ActivityMainBinding.inflate(getLayoutInflater());
+        com.example.todoapp.databinding.ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
 
         setContentView(binding.getRoot());
 
@@ -64,7 +54,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         // Passing each menu ID as a set of Ids because each
         // menu should be considered as top level destinations.
         mAppBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.nav_home, R.id.nav_gallery, R.id.nav_slideshow, R.id.nav_test)
+                R.id.nav_task, R.id.nav_home, R.id.nav_statistics, R.id.nav_staff)
                 .setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);

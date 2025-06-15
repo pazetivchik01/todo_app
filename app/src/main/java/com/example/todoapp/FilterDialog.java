@@ -18,6 +18,9 @@ import android.widget.Spinner;
 
 import androidx.annotation.NonNull;
 
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.jaredrummler.materialspinner.MaterialSpinner;
+
 import java.util.Calendar;
 
 public class FilterDialog extends Dialog {
@@ -37,7 +40,7 @@ public class FilterDialog extends Dialog {
 
     private final FilterListener listener;
     private CheckBox cbImportant, cbCompleted, cbExpired, cbActive, cbPlanned;
-    private Spinner staffSpinner;
+    private MaterialSpinner staffSpinner;
     private Button btnStartDate, btnEndDate;
 
     public FilterDialog(@NonNull Context context, FilterListener listener) {
@@ -73,7 +76,7 @@ public class FilterDialog extends Dialog {
         // Инициализация Spinner
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
                 getContext(),
-                R.array.staff_array, // Создайте этот массив в res/values/arrays.xml
+                R.array.staff_array, // тестовый массив
                 android.R.layout.simple_spinner_item
         );
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
@@ -100,7 +103,7 @@ public class FilterDialog extends Dialog {
                         cbExpired.isChecked(),
                         cbActive.isChecked(),
                         cbPlanned.isChecked(),
-                        staffSpinner.getSelectedItem().toString(),
+                        String.valueOf(staffSpinner.getText()),
                         btnStartDate.getText().toString(),
                         btnEndDate.getText().toString()
                 );
@@ -134,7 +137,7 @@ public class FilterDialog extends Dialog {
         cbExpired.setChecked(false);
         cbActive.setChecked(false);
         cbPlanned.setChecked(false);
-        staffSpinner.setSelection(0);
+        staffSpinner.setSelectedIndex(0);
         btnStartDate.setText("дата начала");
         btnEndDate.setText("дата конца");
     }

@@ -61,14 +61,15 @@
                 android:textColor="@color/black"/>
 
 
-        <Spinner
+        <com.jaredrummler.materialspinner.MaterialSpinner
             android:id="@+id/staffSpinner"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:backgroundTint="#abffff"
             android:textColor="@color/black"
             >
 
-        </Spinner>
+        </com.jaredrummler.materialspinner.MaterialSpinner>
 
         <LinearLayout
             android:layout_width="match_parent"

@@ -14,4 +14,7 @@
         <!-- Customize your theme here. -->
         <item name="android:itemTextAppearance">@style/MenuItemTextAppearanceNight</item>
     </style>
+    <style name="spinnerTheme">
+        <item name="android:background">#006664</item>
+    </style>
 </resources>

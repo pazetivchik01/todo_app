@@ -3,30 +3,32 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/nav_home">
+    app:startDestination="@+id/nav_task">
+
+
+    <fragment
+        android:id="@+id/nav_task"
+        android:name="com.example.todoapp.ui.Task.MyTaskFragment"
+        android:label="Мои задачи"
+        tools:layout="@layout/fragment_personal_task" />
+
+    <fragment
+        android:id="@+id/nav_statistics"
+        android:name="com.example.todoapp.ui.statistic.StatisticsFragment"
+        android:label="Статистика"
+        tools:layout="@layout/fragment_statistics" />
 
     <fragment
         android:id="@+id/nav_home"
         android:name="com.example.todoapp.ui.home.HomeFragment"
-        android:label="@string/menu_task"
-        tools:layout="@layout/fragment_home" />
+        android:label="Поручения"
+        tools:layout="@layout/fragment_home"/>
 
     <fragment
-        android:id="@+id/nav_gallery"
-        android:name="com.example.todoapp.ui.gallery.GalleryFragment"
-        android:label="@string/menu_gallery"
-        tools:layout="@layout/fragment_gallery" />
-
-    <fragment
-        android:id="@+id/nav_slideshow"
-        android:name="com.example.todoapp.ui.slideshow.SlideshowFragment"
-        android:label="@string/menu_slideshow"
-        tools:layout="@layout/fragment_slideshow" />
-    <fragment
-        android:id="@+id/nav_test"
-        android:label="TEST"
-        android:name="com.example.todoapp.ui.TestFragment.TestFragment"
-        tools:layout="@layout/fragment_test">
+        android:id="@+id/nav_staff"
+        android:label="Сотрудники"
+        android:name="com.example.todoapp.ui.StaffFragment.StaffFragment"
+        tools:layout="@layout/fragment_staff">
 
     </fragment>
 </navigation>
