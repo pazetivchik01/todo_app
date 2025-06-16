@@ -35,9 +35,9 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        init_retrofit();
+//        init_retrofit();
 
-        is_login();
+//        is_login();
 
         com.example.todoapp.databinding.ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
 
