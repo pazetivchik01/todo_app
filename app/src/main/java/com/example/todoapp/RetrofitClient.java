@@ -12,7 +12,7 @@ import java.security.cert.CertificateException;
 import java.security.cert.X509Certificate;
 
 public class RetrofitClient {
-    private static final String BASE_URL = "http://192.167.1.4:5131/api/";
+    private static final String BASE_URL = "http://192.167.1.5:5131/api/";
     private static Retrofit retrofit = null;
 
     public static ApiService getApiService() {

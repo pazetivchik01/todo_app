@@ -35,9 +35,9 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-//        init_retrofit();
+        init_retrofit();
 
-//        is_login();
+        is_login();
 
         com.example.todoapp.databinding.ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
 
@@ -72,7 +72,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
     private void init_retrofit() {
         retrofit = new Retrofit.Builder()
-                .baseUrl("http://192.167.1.4:5131/api/") //Базовая часть адреса
+                .baseUrl("http://192.167.1.5:5131/api/") //Базовая часть адреса
                 .addConverterFactory(GsonConverterFactory.create()) //Конвертер, необходимый для преобразования JSON'а в объекты
                 .build();
     }
@@ -137,13 +137,11 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
         String token = preferences.getString("token", null);
 
-        if (token != null) { // create check func
+        if (token == null) {
             // Пользователь авторизован
-            startActivity(new Intent(this, MainActivity.class));
-        } else {
-            // Нужна авторизация
             startActivity(new Intent(this, Auth_activity.class));
+            finish();
         }
-        finish();
+
     }
 }
