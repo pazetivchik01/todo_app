@@ -49,9 +49,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         binding.appBarMain.fab.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
-//                Snackbar.make(view, "Replace with your own action", Snackbar.LENGTH_LONG)
-//                        .setAction("Action", null)
-//                        .setAnchorView(R.id.fab).show();
+
                 LinearLayout cardsContainer = findViewById(R.id.cards_container);
                 CardGenerator.createCompetitorAnalysisCard(MainActivity.this, cardsContainer);
             }

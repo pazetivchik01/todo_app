@@ -4,30 +4,39 @@ import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSocketFactory;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
-import java.security.cert.CertificateException;
-import java.security.cert.X509Certificate;
+import java.util.concurrent.TimeUnit;
 
 public class RetrofitClient {
     private static final String BASE_URL = "http://192.167.1.5:5131/api/";
     private static Retrofit retrofit = null;
+    private static String authToken = null;
+
+    // Установка токена (вызывать после успешного входа)
+    public static void setAuthToken(String token) {
+        authToken = token;
+        retrofit = null; // Сбросить клиент для применения нового токена
+    }
 
     public static ApiService getApiService() {
         if (retrofit == null) {
-            // Логирование запросов (для отладки)
+            // Логирование запросов
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
-            OkHttpClient client = new OkHttpClient.Builder()
+            OkHttpClient.Builder clientBuilder = new OkHttpClient.Builder()
                     .addInterceptor(logging)
-                    .build();
+                    .connectTimeout(30, TimeUnit.SECONDS)
+                    .readTimeout(30, TimeUnit.SECONDS)
+                    .writeTimeout(30, TimeUnit.SECONDS);
+
+            // Добавляем интерсептор для авторизации, если токен есть
+            if (authToken != null && !authToken.isEmpty()) {
+                clientBuilder.addInterceptor(new AuthInterceptor(authToken));
+            }
 
             retrofit = new Retrofit.Builder()
                     .baseUrl(BASE_URL)
-                    .client(client)
+                    .client(clientBuilder.build())
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

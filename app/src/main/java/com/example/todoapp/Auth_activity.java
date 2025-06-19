@@ -105,6 +105,7 @@ public class Auth_activity extends AppCompatActivity {
         );
     }
     private void saveAuthToken(String token) {
+        RetrofitClient.setAuthToken(token);
         SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
         SharedPreferences.Editor editor = preferences.edit();
         editor.putString("token", token);

@@ -6,4 +6,9 @@
             <item>Петров П.П.</item>
             <item>Сидоров С.С.</item>
         </string-array>
+        <string-array name="role_array">
+            <item>worker</item>
+            <item>manager</item>
+            <item>admin</item>
+        </string-array>
     </resources>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- res/layout/dialog_filter.xml -->
+<androidx.cardview.widget.CardView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="8dp"
+    app:cardCornerRadius="8dp"
+    app:cardBackgroundColor="#abffff"
+    app:cardElevation="4dp"
+    android:layout_gravity="center">
+
+    <LinearLayout
+        android:layout_width="300dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Добавление пользователя"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:textColor="@color/black"/>
+
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Фамилия"
+            app:boxBackgroundMode="outline"
+            app:boxStrokeColor="@color/black"
+            android:foregroundTint="@color/black"
+            android:textColorHint="@color/black"
+            app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/SurnameField"
+                app:errorEnabled="true"
+                android:layout_width="match_parent"
+                android:textColor="@color/black"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Имя"
+            app:boxBackgroundMode="outline"
+            app:boxStrokeColor="@color/black"
+            android:foregroundTint="@color/black"
+            android:textColorHint="@color/black"
+            app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/FirstnameField"
+                android:layout_width="match_parent"
+                android:textColor="@color/black"
+                app:errorEnabled="true"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Отчество (если есть)"
+            app:boxBackgroundMode="outline"
+            app:boxStrokeColor="@color/black"
+            android:foregroundTint="@color/black"
+            android:textColorHint="@color/black"
+            app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/ThirdnameField"
+                android:layout_width="match_parent"
+                android:textColor="@color/black"
+                app:errorEnabled="true"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            android:orientation="horizontal"
+            >
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="18dp"
+                android:textColor="@color/black"
+                android:text="Роль - "
+                >
+                </TextView>
+        <com.jaredrummler.materialspinner.MaterialSpinner
+            android:id="@+id/RoleSpinner"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:backgroundTint="#abffff"
+            android:textSize="18dp"
+            android:textColor="@color/black"
+            >
+
+        </com.jaredrummler.materialspinner.MaterialSpinner>
+        </LinearLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Логин"
+            app:boxBackgroundMode="outline"
+            app:boxStrokeColor="@color/black"
+            android:foregroundTint="@color/black"
+            android:textColorHint="@color/black"
+            app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/LoginStaffField"
+                android:layout_width="match_parent"
+                android:textColor="@color/black"
+                app:errorEnabled="true"
+                android:layout_height="wrap_content" />
+
+        </com.google.android.material.textfield.TextInputLayout>
+        <com.google.android.material.textfield.TextInputLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Пароль"
+            app:boxBackgroundMode="outline"
+            app:endIconMode="password_toggle"
+            app:boxStrokeColor="@color/black"
+            android:foregroundTint="@color/black"
+            android:textColorHint="@color/black"
+            app:endIconTint="@android:color/black"
+            app:startIconTint="@android:color/black"
+            android:layout_marginRight="10dp"
+            android:layout_marginLeft="10dp"
+            >
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/PasswordStaffField"
+                android:layout_width="match_parent"
+                android:textColor="@color/black"
+                app:errorEnabled="true"
+                android:layout_height="wrap_content"
+                android:inputType="textPassword"/>
+
+        </com.google.android.material.textfield.TextInputLayout>
+        <Button
+            android:id="@+id/btn_cancel_staff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:text="Отменить"/>
+        <Button
+            android:id="@+id/btn_save_staff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:textColor="@color/white"
+            android:text="Добавить"/>
+    </LinearLayout>
+</androidx.cardview.widget.CardView>

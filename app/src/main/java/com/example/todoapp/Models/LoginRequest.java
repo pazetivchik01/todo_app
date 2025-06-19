@@ -4,17 +4,17 @@ public class LoginRequest {
     private String login;
     private String password;
 
-    public LoginRequest(String email, String password) {
-        this.login = email;
+    public LoginRequest(String login, String password) {
+        this.login = login;
         this.password = password;
     }
 
-    public String getEmail() {
+    public String getLogin() {
         return login;
     }
 
-    public void setEmail(String email) {
-        this.login = email;
+    public void setLogin(String login) {
+        this.login = login;
     }
 
     public String getPassword() {
