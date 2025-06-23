@@ -2,7 +2,7 @@ package com.example.todoapp.Models;
 
 import com.google.gson.annotations.SerializedName;
 
-public class CreateStaffResponse {
+public class StaffResponse {
     @SerializedName("surname")
     private String surname;
 

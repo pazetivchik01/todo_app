@@ -61,6 +61,8 @@ public class Auth_activity extends AppCompatActivity {
                         if (loginResponse != null && response.code() == 200) {
                             // Авторизация успешна, сохраняем токен
                             String token = loginResponse.getToken();
+                            int id = loginResponse.getUser().getUserId();
+                            saveId(id);
                             saveAuthToken(token);
                             Toast.makeText(Auth_activity.this, "Авторизация успешна", Toast.LENGTH_SHORT).show();
                             Intent intent = new Intent(Auth_activity.this, MainActivity.class);
@@ -99,6 +101,14 @@ public class Auth_activity extends AppCompatActivity {
 
         });
     }
+
+    private void saveId(int id) {
+        SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
+        SharedPreferences.Editor editor = preferences.edit();
+        editor.putString("id", String.valueOf(id));
+        editor.apply();
+    }
+
     private void showError(String message) {
         runOnUiThread(() ->
                 Toast.makeText(Auth_activity.this, message, Toast.LENGTH_SHORT).show()

@@ -19,6 +19,7 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Добавление пользователя"
@@ -139,6 +140,7 @@
 
         </com.google.android.material.textfield.TextInputLayout>
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/etPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:hint="Пароль"
@@ -176,5 +178,14 @@
             android:layout_marginTop="16dp"
             android:textColor="@color/white"
             android:text="Добавить"/>
+        <Button
+            android:id="@+id/btn_delete_staff"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone"
+            android:backgroundTint="#FF0000"
+            android:textColor="@color/white"
+            android:text="Удалить"/>
     </LinearLayout>
 </androidx.cardview.widget.CardView>

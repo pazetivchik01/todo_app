@@ -1,23 +1,31 @@
 package com.example.todoapp;
 
 
-import com.example.todoapp.Models.CreateStaffRequest;
-import com.example.todoapp.Models.CreateStaffResponse;
+import com.example.todoapp.Models.StaffRequest;
+import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.LoginRequest;
 import com.example.todoapp.Models.LoginResponse;
+import com.example.todoapp.Models.User;
+
+import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
+import retrofit2.http.GET;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 
 public interface ApiService {
-    // Эндпоинт для авторизации
+
     @POST("auth/login")
     Call<LoginResponse> loginUser(@Body LoginRequest loginRequest);
     @POST("user/register")
-    Call<CreateStaffResponse> createUser(@Body CreateStaffRequest createStaffRequest);
-
-    // Эндпоинт для регистрации (если нужно)
-//    @POST("auth/register")
-//    Call<RegisterResponse> registerUser(@Body RegisterRequest registerRequest);
+    Call<StaffResponse> createUser(@Body StaffRequest createStaffRequest);
+    @GET("user/getAllByCreator")
+    Call<List<User>> getAllUsers();
+    @PUT("user/update")
+    Call<StaffResponse> updateUser(@Body StaffRequest updateStaffRequest);
+    @PUT("user/softDelete")
+    Call<StaffResponse> softDeleteUser(@Body StaffRequest deleteStaffRequest);
 }

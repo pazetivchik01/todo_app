@@ -2,7 +2,9 @@ package com.example.todoapp.Models;
 
 import com.google.gson.annotations.SerializedName;
 
-public class CreateStaffRequest {
+public class StaffRequest {
+    @SerializedName("user_id")
+    private int userId;
     @SerializedName("last_name")
     private String lastName;
 
@@ -21,14 +23,27 @@ public class CreateStaffRequest {
     @SerializedName("role")
     private String role;
 
-    public CreateStaffRequest(String surname, String firstName, String lastName, String role,
-                              String login, String passwordHash) {
+    public StaffRequest(int userId) {
+        this.userId = userId;
+    }
+    public StaffRequest(String surname, String firstName, String lastName, String role,
+                        String login, String passwordHash) {
         this.lastName = lastName;
         this.firstName = firstName;
         this.surname = surname;
         this.login = login;
         this.passwordHash = passwordHash;
         this.role = role;
+    }
+    public StaffRequest(int userId, String surname, String firstName, String lastName, String role,
+                        String login, String passwordHash ) {
+        this.lastName = lastName;
+        this.firstName = firstName;
+        this.surname = surname;
+        this.login = login;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.userId = userId;
     }
 
 

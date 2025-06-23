@@ -1,28 +1,38 @@
 package com.example.todoapp.ui.StaffFragment;
 
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
 import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
-import com.example.todoapp.Auth_activity;
-import com.example.todoapp.Models.CreateStaffRequest;
-import com.example.todoapp.Models.CreateStaffResponse;
+import com.example.todoapp.Models.StaffRequest;
+import com.example.todoapp.Models.StaffResponse;
+import com.example.todoapp.Models.User;
 import com.example.todoapp.R;
 import com.example.todoapp.RetrofitClient;
 import com.example.todoapp.StaffDialog;
-import com.example.todoapp.ui.StaffCardGenerator;
 import com.google.android.material.snackbar.Snackbar;
+import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import java.sql.Time;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Date;
+import java.util.List;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -32,6 +42,9 @@ import retrofit2.Response;
 public class StaffFragment extends Fragment implements StaffDialog.StaffListener {
 
 
+    private LinearLayout container;
+
+    public static boolean isEdit = false;
 
     public StaffFragment() {
     }
@@ -50,49 +63,243 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_staff, container, false);
+        this.container = view.findViewById(R.id.staff_cards_container);
         Button btnAddStaff = view.findViewById(R.id.add_staff);
         btnAddStaff.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
+                isEdit = false;
                 dialog.show();
             }
         });
-        LinearLayout cardsContainer = view.findViewById(R.id.staff_cards_container);
-        for(int i = 0; i<10; i++)
-        {
-        StaffCardGenerator.createCompetitorAnalysisCard(getContext(), cardsContainer);
-        }
+        loadUsers();
         return view;
+    }
+    private void loadUsers() {
+        if(container != null)
+            container.removeAllViews();
+        ApiService apiService = RetrofitClient.getApiService();
+        Call<List<User>> call = apiService.getAllUsers();
+
+        call.enqueue(new Callback<List<User>>() {
+            @Override
+            public void onResponse(Call<List<User>> call, Response<List<User>> response) {
+
+
+                if (response.isSuccessful() && response.body() != null) {
+                    showUsers(response.body());
+                } else {
+                    showError(response.errorBody().toString());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<User>> call, Throwable t) {
+
+                showError("Сетевая ошибка: " + t.getMessage());
+            }
+        });
+    }
+    private void showUsers(List<User> users) {
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+
+        for (User user : users) {
+
+            View userView = inflater.inflate(R.layout.staff_card, container, false);
+
+
+
+            TextView tvName = userView.findViewById(R.id.tv_name_staff);
+            TextView tvRole = userView.findViewById(R.id.role);
+            TextView tvLogin = userView.findViewById(R.id.login);
+
+            tvName.setText(user.getSurname() + " " + user.getFirstName() + " " + user.getLastName());
+            tvRole.setText("Роль — "  + user.getRole());
+            tvLogin.setText("Логин — " + user.getLogin());
+
+            container.addView(userView);
+
+            // Добавляем разделитель (кроме последнего элемента)
+            if (users.indexOf(user) < users.size() - 1) {
+                View divider = new View(getContext());
+                divider.setLayoutParams(new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        1
+                ));
+                divider.setBackgroundColor(Color.LTGRAY);
+                container.addView(divider);
+            }
+            userView.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+
+                    StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
+                    dialog.show();
+                    isEdit = true;
+                    dialog.btnDelete.setVisibility(View.VISIBLE);
+                    dialog.etPass.setErrorEnabled(false);
+                    dialog.setTitleText("Редактирование");
+                    dialog.setConfirmButtonText("Сохранить");
+                    dialog.setEtName(user.getFirstName());
+                    dialog.setEtSurname(user.getSurname());
+                    dialog.setEtThirdName(user.getLastName());
+                    if(Objects.equals(user.getRole(), "admin"))
+                        dialog.roleSpinner.setSelectedIndex(2);
+                    if(Objects.equals(user.getRole(), "manager"))
+                        dialog.roleSpinner.setSelectedIndex(1);
+                    if(Objects.equals(user.getRole(), "worker"))
+                        dialog.roleSpinner.setSelectedIndex(0);
+                    dialog.setEtLogin(user.getLogin());
+                    dialog.setUserid(user.getUserId());
+                    dialog.etPassword.setHint("Пустое - без изменений");
+                }
+            });
+        }
+
+        if (users.isEmpty()) {
+            TextView emptyView = new TextView(getContext());
+            emptyView.setText("Нет данных для отображения");
+            emptyView.setGravity(Gravity.CENTER);
+            container.addView(emptyView);
+        }
+    }
+    private void showError(String message) {
+        Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
     }
 
     @Override
-    public void onOptionsApplied(String surname, String firstName, String thirdName, String role, String login, String password) {
-
-        CreateStaffRequest request = new CreateStaffRequest(surname, firstName, thirdName, role, login, password);
+    public void onOptionsApplied(String surname, String firstName, String thirdName, String role, String login, String password, int userId) {
         ApiService apiService = RetrofitClient.getApiService();
-        Call<CreateStaffResponse> call = apiService.createUser(request);
-        call.enqueue(new Callback<CreateStaffResponse>() {
+        if(isEdit) {
+            StaffRequest request = new StaffRequest(userId, surname, firstName, thirdName, role, login, password);
+            Call<StaffResponse> call = apiService.updateUser(request);
+            call.enqueue(new Callback<StaffResponse>() {
+                @Override
+                public void onResponse(Call<StaffResponse> call, Response<StaffResponse> response) {
+                    if (response.isSuccessful()) {
+
+                        if (response.code() == 200) {
+
+                            Snackbar.make(getView(), response.toString() , Snackbar.LENGTH_LONG)
+                                    .setAction("Action", null)
+                                    .setAnchorView(R.id.fab).show();
+
+                        } else {
+                            Snackbar.make(getView(), "Ошибка: " + response.errorBody(),
+                                            Snackbar.LENGTH_LONG)
+                                    .setAction("Action", null)
+                                    .setAnchorView(R.id.fab).show();
+
+                        }
+                    } else {
+                        if (response.code() == 405) {
+                            showError("Method is not allowed");
+                        }
+                        String errorMessage = "Ошибка при изменении данных сотрудника";
+
+                        if (response.errorBody() != null) {
+                            try {
+                                JsonObject errorJson = new JsonParser().parse(response.errorBody().string()).getAsJsonObject();
+                                if (errorJson.has("Message")) {
+                                    errorMessage = errorJson.get("Message").getAsString();
+                                }
+                            } catch (Exception e) {
+                                Log.e("API_ERROR", "Ошибка парсинга ответа", e);
+                            }
+                        }
+                        showError(errorMessage);
+                    }
+                    loadUsers();
+                }
+
+                @Override
+                public void onFailure(Call<StaffResponse> call, Throwable t) {
+                    Log.e("API", t.getMessage());
+                    Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
+                            .setAction("Action", null)
+                            .setAnchorView(R.id.fab).show();
+                }
+            });
+        }
+        else {
+            StaffRequest request = new StaffRequest(surname, firstName, thirdName, role, login, password);
+            Call<StaffResponse> call = apiService.createUser(request);
+            call.enqueue(new Callback<StaffResponse>() {
+                @Override
+                public void onResponse(Call<StaffResponse> call, Response<StaffResponse> response) {
+                    if (response.isSuccessful()) {
+                        StaffResponse staffResponse = response.body();
+                        if (staffResponse != null && response.code() == 201) {
+
+                            Toast.makeText(requireContext(), "Сотрудник " +
+                                    staffResponse.getSurname() + " " +
+                                    staffResponse.getFirstName() +
+                                    " создан", Toast.LENGTH_SHORT).show();
+                            loadUsers();
+                        } else {
+                            Toast.makeText(requireContext(),
+                                    "Ошибка: " + staffResponse.getMessage(),
+                                    Toast.LENGTH_SHORT).show();
+                        }
+                    } else {
+                        if (response.code() == 405) {
+                            showError("Method is not allowed");
+                        }
+                        String errorMessage = "Ошибка при добавлении сотрудника"; // Сообщение по умолчанию
+
+                        if (response.errorBody() != null) {
+                            // Пытаемся распарсить ошибку
+                            try {
+                                JsonObject errorJson = new JsonParser().parse(response.errorBody().string()).getAsJsonObject();
+                                if (errorJson.has("Message")) {
+                                    errorMessage = errorJson.get("Message").getAsString();
+                                }
+                            } catch (Exception e) {
+                                Log.e("API_ERROR", "Ошибка парсинга ответа", e);
+                            }
+                        }
+                        showError(errorMessage);
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<StaffResponse> call, Throwable t) {
+                    Log.e("API", t.getMessage());
+                    Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
+                            .setAction("Action", null)
+                            .setAnchorView(R.id.fab).show();
+                }
+            });
+        }
+   }
+    @Override
+    public void onSoftDelete(int id) {
+        ApiService apiService = RetrofitClient.getApiService();
+        StaffRequest request = new StaffRequest(id);
+        Call<StaffResponse> call = apiService.softDeleteUser(request);
+        call.enqueue(new Callback<StaffResponse>() {
             @Override
-            public void onResponse(Call<CreateStaffResponse> call, Response<CreateStaffResponse> response) {
+            public void onResponse(Call<StaffResponse> call, Response<StaffResponse> response) {
                 if (response.isSuccessful()) {
-                    CreateStaffResponse createStaffResponse = response.body();
-                    if (createStaffResponse != null && response.code() == 201) {
+                    StaffResponse staffResponse = response.body();
+                    if (staffResponse != null && response.code() == 200) {
 
                         Toast.makeText(requireContext(), "Сотрудник " +
-                                createStaffResponse.getSurname() + " " +
-                                createStaffResponse.getFirstName() +
-                                " создан", Toast.LENGTH_SHORT).show();
+                                staffResponse.getSurname() + " " +
+                                staffResponse.getFirstName() +
+                                " удалён", Toast.LENGTH_SHORT).show();
+                        loadUsers();
                     } else {
                         Toast.makeText(requireContext(),
-                                "Ошибка: " + createStaffResponse.getMessage(),
+                                "Ошибка: " + staffResponse.getMessage(),
                                 Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    if(response.code() == 401){
+                    if (response.code() == 405) {
                         showError("Method is not allowed");
                     }
-                    String errorMessage = "Ошибка при добавлении сотрудника"; // Сообщение по умолчанию
+                    String errorMessage = "Ошибка при удалении сотрудника"; // Сообщение по умолчанию
 
                     if (response.errorBody() != null) {
                         // Пытаемся распарсить ошибку
@@ -110,15 +317,12 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
             }
 
             @Override
-            public void onFailure(Call<CreateStaffResponse> call, Throwable t) {
-                Log.e("API",t.getMessage());
-                                Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
+            public void onFailure(Call<StaffResponse> call, Throwable t) {
+                Log.e("API", t.getMessage());
+                Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                         .setAction("Action", null)
                         .setAnchorView(R.id.fab).show();
             }
         });
-    }
-    private void showError(String message) {
-                Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
     }
 }
