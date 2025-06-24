@@ -5,6 +5,7 @@ import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.LoginRequest;
 import com.example.todoapp.Models.LoginResponse;
+import com.example.todoapp.Models.Task;
 import com.example.todoapp.Models.User;
 
 import java.util.List;
@@ -28,4 +29,6 @@ public interface ApiService {
     Call<StaffResponse> updateUser(@Body StaffRequest updateStaffRequest);
     @PUT("user/softDelete")
     Call<StaffResponse> softDeleteUser(@Body StaffRequest deleteStaffRequest);
+    @GET("task/assigned-to")
+    Call<List<Task>> getAssignedTasks();
 }

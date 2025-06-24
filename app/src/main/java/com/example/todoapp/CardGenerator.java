@@ -2,7 +2,6 @@ package com.example.todoapp;
 
 import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.cardview.widget.CardView;
@@ -20,7 +19,7 @@ public class CardGenerator {
         TextView tvDateEnd = cardView.findViewById(R.id.tv_date_end);
         TextView tvCountPerson = cardView.findViewById(R.id.count_person);
         TextView statusBut = cardView.findViewById(R.id.statusBut);
-        TextView statusBut2 = cardView.findViewById(R.id.statusBut2);
+        TextView statusBut2 = cardView.findViewById(R.id.statusBut);
 
         // 3. Устанавливаем данные
         tvTitle.setText("Анализ конкурентов");

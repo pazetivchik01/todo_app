@@ -104,7 +104,7 @@ public class StaffDialog extends Dialog {
             if (etSurname.getText().toString().isEmpty() ||
                     etName.getText().toString().isEmpty() ||
                     etLogin.getText().toString().isEmpty() ||
-                    etPassword.getText().toString().isEmpty() ) {
+                    (etPassword.getText().toString().isEmpty() && !isEdit) ) {
                 if (etSurname.getText().toString().isEmpty())
                     etSurname.setError("Обязательное поле!");
                 if (etName.getText().toString().isEmpty())

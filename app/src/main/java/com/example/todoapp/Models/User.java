@@ -17,6 +17,8 @@ public class User {
     private String surname;
     @SerializedName("last_name")
     private String lastName;
+    @SerializedName("deleted_at")
+    private String deletedAt;
 
 
     public int getUserId() {
@@ -67,4 +69,11 @@ public class User {
         this.surname = surname;
     }
 
+    public String getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void setDeletedAt(String deletedAt) {
+        this.deletedAt = deletedAt;
+    }
 }

@@ -15,11 +15,28 @@
         android:layout_height="match_parent">
 
         <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:orientation="vertical">
+
+            <Button
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Добавить"
+                android:textColor="@color/white">
+
+            </Button>
+
+
+        <LinearLayout
             android:id="@+id/cards_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" >
 
+
+        </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

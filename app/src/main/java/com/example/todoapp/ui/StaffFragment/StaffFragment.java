@@ -16,12 +16,15 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
+import com.example.todoapp.MainActivity;
 import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.User;
 import com.example.todoapp.R;
 import com.example.todoapp.RetrofitClient;
 import com.example.todoapp.StaffDialog;
+import com.example.todoapp.databinding.ActivityMainBinding;
+
 import com.google.android.material.snackbar.Snackbar;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -65,6 +68,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
         View view = inflater.inflate(R.layout.fragment_staff, container, false);
         this.container = view.findViewById(R.id.staff_cards_container);
         Button btnAddStaff = view.findViewById(R.id.add_staff);
+        com.example.todoapp.databinding.ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
+
         btnAddStaff.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -108,7 +113,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
             View userView = inflater.inflate(R.layout.staff_card, container, false);
 
-
+            if(user.getDeletedAt() != null)
+                continue;
 
             TextView tvName = userView.findViewById(R.id.tv_name_staff);
             TextView tvRole = userView.findViewById(R.id.role);
@@ -183,13 +189,13 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
                             Snackbar.make(getView(), response.toString() , Snackbar.LENGTH_LONG)
                                     .setAction("Action", null)
-                                    .setAnchorView(R.id.fab).show();
+                                    .show();
 
                         } else {
                             Snackbar.make(getView(), "Ошибка: " + response.errorBody(),
                                             Snackbar.LENGTH_LONG)
                                     .setAction("Action", null)
-                                    .setAnchorView(R.id.fab).show();
+                                    .show();
 
                         }
                     } else {
@@ -218,7 +224,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                     Log.e("API", t.getMessage());
                     Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                             .setAction("Action", null)
-                            .setAnchorView(R.id.fab).show();
+                            .show();
                 }
             });
         }
@@ -268,7 +274,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                     Log.e("API", t.getMessage());
                     Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                             .setAction("Action", null)
-                            .setAnchorView(R.id.fab).show();
+                            .show();
                 }
             });
         }
@@ -321,7 +327,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                 Log.e("API", t.getMessage());
                 Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                         .setAction("Action", null)
-                        .setAnchorView(R.id.fab).show();
+                        .show();
             }
         });
     }

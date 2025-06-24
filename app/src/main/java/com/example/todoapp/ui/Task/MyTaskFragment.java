@@ -1,43 +1,56 @@
 package com.example.todoapp.ui.Task;
 
+import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
 
+import android.util.Log;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.todoapp.ApiService;
+import com.example.todoapp.Models.Task;
 import com.example.todoapp.R;
+import com.example.todoapp.RetrofitClient;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link MyTaskFragment#newInstance} factory method to
- * create an instance of this fragment.
- */
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
+
+
 public class MyTaskFragment extends Fragment {
 
 
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+
     private LinearLayout cardsContainer;
 
     public MyTaskFragment() {
         // Required empty public constructor
     }
 
-    public static MyTaskFragment newInstance(String param1, String param2) {
+    public static MyTaskFragment newInstance() {
         MyTaskFragment fragment = new MyTaskFragment();
         Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
         fragment.setArguments(args);
         return fragment;
     }
@@ -52,41 +65,129 @@ public class MyTaskFragment extends Fragment {
                              Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_personal_task, container, false);
         cardsContainer = view.findViewById(R.id.cards_container);
+        loadMyTasks();
 
-        // Добавляем карточки
-        addCards();
+
         return view;
     }
-    private void addCards() {
-        // Создаём и добавляем карточки в контейнер
-        for (int i = 0; i < 5; i++) {
-            View cardView = LayoutInflater.from(getContext()).inflate(R.layout.card_layout, cardsContainer, false);
 
-            // Находим элементы карточки (если нужно менять данные)
-            TextView tvTitle = cardView.findViewById(R.id.tv_title);
-            tvTitle.setText("Задача " + (i + 1));
-
-            // Обработчик клика на карточку
-            cardView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    String taskTitle = ((TextView) v.findViewById(R.id.tv_title)).getText().toString();
-                    showBottomSheet(taskTitle, cardView);
-                }
-            });
-
-            cardsContainer.addView(cardView);
+    private void loadMyTasks() {
+        if(cardsContainer != null){
+            cardsContainer.removeAllViews();
         }
+        ApiService apiService = RetrofitClient.getApiService();
+        Call<List<Task>> call = apiService.getAssignedTasks();
+
+        call.enqueue(new Callback<List<Task>>() {
+            @Override
+            public void onResponse(Call<List<Task>> call, Response<List<Task>> response) {
+
+
+                if (response.isSuccessful() && response.body() != null) {
+                    showTasks(response.body());
+                } else {
+                    showError(response.errorBody().toString());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Task>> call, Throwable t) {
+                showError("Сетевая ошибка: " + t.getMessage());
+            }
+        });
     }
 
-    private void showBottomSheet(String title, View cardView) {
+    private void showTasks(List<Task> tasks) {
+        try {
+
+
+            LayoutInflater inflater = LayoutInflater.from(getContext());
+            for (Task task : tasks) {
+
+                View taskView = inflater.inflate(R.layout.card_layout, cardsContainer, false);
+                TextView tvTitle = taskView.findViewById(R.id.tv_title);
+                ImageView isImportant = taskView.findViewById(R.id.is_important);
+                TextView tvStartDate = taskView.findViewById(R.id.tv_date_start);
+                TextView tvEndDate = taskView.findViewById(R.id.tv_date_end);
+                Button btnStatus = taskView.findViewById(R.id.statusBut);
+                TextView countPerson = taskView.findViewById(R.id.count_person);
+
+                tvTitle.setText(task.getTitle());
+                if (task.isImportant())
+                    isImportant.setVisibility(View.VISIBLE);
+
+                SimpleDateFormat sdfInput = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
+                SimpleDateFormat sdfOutput = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                try {
+                    Log.d("DateDebug", "StartDate: " + task.getStartDate());
+                    Log.d("DateDebug", "DueDate: " + task.getDueDate());
+
+                    Date date = sdfInput.parse(task.getStartDate());
+                    tvStartDate.setText(sdfOutput.format(date));
+                    date = sdfInput.parse(task.getDueDate());
+                    tvEndDate.setText(sdfOutput.format(date));
+                } catch (ParseException exception) {
+                    showError("Ошибка преобразования даты " + exception.getMessage() );
+                }
+
+                btnStatus.setText("В работе");
+                countPerson.setText(String.valueOf(task.getAssignments().size()));
+
+                if (tasks.indexOf(task) < tasks.size() - 1) {
+                    View divider = new View(getContext());
+                    divider.setLayoutParams(new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            1
+                    ));
+                    divider.setBackgroundColor(Color.LTGRAY);
+                    cardsContainer.addView(divider);
+                }
+                taskView.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                        showBottomSheet(tvTitle.getText().toString(), task.getDescription(), task.isImportant(),
+                                tvStartDate.getText().toString(),
+                                tvEndDate.getText().toString(), task.getAssignments().size(),
+                                cardsContainer);
+                    }
+                });
+                cardsContainer.addView(taskView);
+            }
+
+            if (tasks.isEmpty()) {
+                TextView emptyView = new TextView(getContext());
+                emptyView.setText("Нет данных для отображения");
+                emptyView.setGravity(Gravity.CENTER);
+                cardsContainer.addView(emptyView);
+            }
+        }
+        catch (Exception exception){
+            showError(exception.getMessage());
+        }
+
+    }
+    private void showBottomSheet(String title, String description, boolean isImportnant,
+                                 String startDate, String endDate,
+            int personCount
+            ,View cardView) {
         BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(requireContext());
         View bottomSheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_layout, null);
         bottomSheetDialog.setContentView(bottomSheetView);
 
         // Настройка данных в Bottom Sheet (если нужно)
+        TextView tvTitle = bottomSheetView.findViewById(R.id.tv_title);
         TextView tvDescription = bottomSheetView.findViewById(R.id.tv_description);
-        tvDescription.setText("Детали задачи: " + title);
+        TextView tvImportnant = bottomSheetView.findViewById(R.id.tv_status_importnant);
+        TextView tvStartDate = bottomSheetView.findViewById(R.id.tv_start_date_task);
+        TextView tvEndDate = bottomSheetView.findViewById(R.id.tv_end_date_task);
+        TextView tvCountPerson = bottomSheetView.findViewById(R.id.tv_person_count);
+        tvTitle.setText(title);
+        tvDescription.setText(description);
+        tvImportnant.setText("Степень важности задачи: " + (isImportnant? "Важная" : "Не важная" ));
+        tvStartDate.setText(startDate);
+        tvEndDate.setText(endDate);
+        tvCountPerson.setText("Количество сотрудников учавствующих в задаче - " + String.valueOf(personCount));
 
         // Закрытие Bottom Sheet
         Button btnClose = bottomSheetView.findViewById(R.id.btnClose);
@@ -111,5 +212,9 @@ public class MyTaskFragment extends Fragment {
         });
 
         bottomSheetDialog.show();
+    }
+    private void showError(String message) {
+        Log.d("FUNC", message);
+        Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
     }
 }

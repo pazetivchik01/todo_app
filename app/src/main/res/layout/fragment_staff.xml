@@ -15,22 +15,23 @@
             android:layout_height="match_parent"
             android:orientation="vertical"
             >
+            <Button
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:layout_marginRight="20dp"
+                android:layout_marginLeft="20dp"
+                android:layout_marginTop="3dp"
+                android:id="@+id/add_staff"
+                android:text="Добавить">
+            </Button>
         <LinearLayout
             android:id="@+id/staff_cards_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical" >
         </LinearLayout>
-        <Button
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textColor="@color/white"
-            android:layout_marginRight="20dp"
-            android:layout_marginLeft="20dp"
-            android:layout_marginTop="3dp"
-            android:id="@+id/add_staff"
-            android:text="Добавить">
-        </Button>
+
         </LinearLayout>
     </ScrollView>
 

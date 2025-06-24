@@ -10,6 +10,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import com.example.todoapp.ui.StaffFragment.StaffFragment;
 import com.google.android.material.navigation.NavigationView;
 
 import androidx.navigation.NavController;
@@ -27,8 +28,6 @@ import retrofit2.converter.gson.GsonConverterFactory;
 public class MainActivity extends AppCompatActivity implements FilterDialog.FilterListener {
 
     private AppBarConfiguration mAppBarConfiguration;
-    boolean isLoggedIn;
-    private Button filterBut;
     public Retrofit retrofit;
 
     @Override
@@ -45,15 +44,6 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
         setSupportActionBar(binding.appBarMain.toolbar);
 
-        binding.appBarMain.fab.setImageDrawable(getDrawable(R.drawable.refresh));
-        binding.appBarMain.fab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-
-                LinearLayout cardsContainer = findViewById(R.id.cards_container);
-                CardGenerator.createCompetitorAnalysisCard(MainActivity.this, cardsContainer);
-            }
-        });
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
         // Passing each menu ID as a set of Ids because each
@@ -142,4 +132,5 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         }
 
     }
+
 }
