@@ -12,6 +12,7 @@ public class LoginResponse {
     @SerializedName("user")
     private User user;
 
+
     public String getToken() { return token; }
     public String getMessage() { return message; }
     public User getUser() { return user; }

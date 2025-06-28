@@ -1,13 +1,10 @@
-package com.example.todoapp.ui;
+package com.example.todoapp;
 
 import android.content.Context;
 import android.view.LayoutInflater;
 import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.cardview.widget.CardView;
-
-import com.example.todoapp.R;
 
 public class StaffCardGenerator {
     public static CardView createCompetitorAnalysisCard(Context context, LinearLayout parentLayout) {

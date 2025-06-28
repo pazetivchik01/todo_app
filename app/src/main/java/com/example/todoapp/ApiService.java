@@ -14,8 +14,10 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
+import retrofit2.http.Path;
 
 public interface ApiService {
 
@@ -31,4 +33,8 @@ public interface ApiService {
     Call<StaffResponse> softDeleteUser(@Body StaffRequest deleteStaffRequest);
     @GET("task/assigned-to")
     Call<List<Task>> getAssignedTasks();
+    @GET("task/created-by")
+    Call<List<Task>> getCreatedByUserTasks();
+    @PATCH("task/confirmed/{taskId}")
+    Call<String> confirmedTask(@Path("taskId") int taskId, @Body boolean flag);
 }

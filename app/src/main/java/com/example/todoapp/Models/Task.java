@@ -30,7 +30,7 @@ public class Task {
     @SerializedName("completed_at")
     private String completedAt;
     @SerializedName("is_confirmed")
-    private boolean idConfirmed;
+    private boolean isConfirmed;
     private List<TaskAssignments> assignments;
 
     public int getTaskId() {
@@ -129,12 +129,12 @@ public class Task {
         this.completedAt = completedAt;
     }
 
-    public boolean isIdConfirmed() {
-        return idConfirmed;
+    public boolean isConfirmed() {
+        return isConfirmed;
     }
 
-    public void setIdConfirmed(boolean idConfirmed) {
-        this.idConfirmed = idConfirmed;
+    public void setConfirmed(boolean confirmed) {
+        this.isConfirmed = confirmed;
     }
 
     public List<TaskAssignments> getAssignments() {

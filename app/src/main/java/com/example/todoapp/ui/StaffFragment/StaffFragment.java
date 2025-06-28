@@ -8,6 +8,9 @@ import androidx.fragment.app.Fragment;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -81,6 +84,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
         loadUsers();
         return view;
     }
+
     private void loadUsers() {
         if(container != null)
             container.removeAllViews();
@@ -95,7 +99,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                 if (response.isSuccessful() && response.body() != null) {
                     showUsers(response.body());
                 } else {
-                    showError(response.errorBody().toString());
+                    if(response.code() == 405 || response.code() == 403)
+                        showError("Доступ к запрвшиваему ресурсу запрещён");
                 }
             }
 
@@ -183,22 +188,22 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
             call.enqueue(new Callback<StaffResponse>() {
                 @Override
                 public void onResponse(Call<StaffResponse> call, Response<StaffResponse> response) {
+                    StaffResponse staffResponse = response.body();
                     if (response.isSuccessful()) {
-
-                        if (response.code() == 200) {
-
-                            Snackbar.make(getView(), response.toString() , Snackbar.LENGTH_LONG)
-                                    .setAction("Action", null)
-                                    .show();
+                        Snackbar.make(getView(), "Данные пользователя " +
+                            staffResponse.getSurname() + " " +
+                            staffResponse.getFirstName() + " успешно изменены",
+                            Snackbar.LENGTH_LONG)
+                            .setAction("Action", null)
+                            .show();
 
                         } else {
-                            Snackbar.make(getView(), "Ошибка: " + response.errorBody(),
-                                            Snackbar.LENGTH_LONG)
-                                    .setAction("Action", null)
-                                    .show();
+                        Snackbar.make(getView(), "Ошибка: " + staffResponse.getMessage(),
+                                        Snackbar.LENGTH_LONG)
+                                .setAction("Action", null)
+                                .show();
 
-                        }
-                    } else {
+
                         if (response.code() == 405) {
                             showError("Method is not allowed");
                         }
@@ -216,8 +221,9 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                         }
                         showError(errorMessage);
                     }
-                    loadUsers();
-                }
+                        loadUsers();
+                    }
+
 
                 @Override
                 public void onFailure(Call<StaffResponse> call, Throwable t) {
@@ -249,8 +255,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                                     Toast.LENGTH_SHORT).show();
                         }
                     } else {
-                        if (response.code() == 405) {
-                            showError("Method is not allowed");
+                        if (response.code() == 405 || response.code() == 403) {
+                            showError("Доступ к данной функции запрещён");
                         }
                         String errorMessage = "Ошибка при добавлении сотрудника"; // Сообщение по умолчанию
 

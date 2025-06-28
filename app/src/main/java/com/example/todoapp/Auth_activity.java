@@ -5,8 +5,8 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -14,14 +14,11 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.todoapp.Models.LoginRequest;
 import com.example.todoapp.Models.LoginResponse;
-import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import org.mindrot.jbcrypt.BCrypt;
-
-import java.io.IOException;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -30,8 +27,11 @@ import retrofit2.Response;
 public class Auth_activity extends AppCompatActivity {
 
     TextInputEditText etlogin, etpassword;
+    CheckBox save_me;
     Button butLogin, butExit;
     Call<LoginResponse> call;
+    private boolean isAutoLoginAttempt = false; // Флаг автоматического входа
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -41,72 +41,173 @@ public class Auth_activity extends AppCompatActivity {
         etpassword = findViewById(R.id.PasswordField);
         butLogin = findViewById(R.id.loginButton);
         butExit = findViewById(R.id.exitButton);
+        save_me = findViewById(R.id.save_me);
 
-        butExit.setOnClickListener(v -> {
-            finish();
-        });
+        // Восстановление состояния чекбокса
+        restoreCheckboxState();
+
+        // Попытка автоматического входа
+        attemptAutoLogin();
+
+        butExit.setOnClickListener(v -> finish());
+
         butLogin.setOnClickListener(v -> {
-            String login = etlogin.getText().toString();
-            String password = etpassword.getText().toString();
-            LoginRequest loginRequest = new LoginRequest(login, password);
-
-            ApiService apiService = RetrofitClient.getApiService();
-            call = apiService.loginUser(loginRequest);
-
-            call.enqueue(new Callback<LoginResponse>() {
-                @Override
-                public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
-                    if (response.isSuccessful()) {
-                        LoginResponse loginResponse = response.body();
-                        if (loginResponse != null && response.code() == 200) {
-                            // Авторизация успешна, сохраняем токен
-                            String token = loginResponse.getToken();
-                            int id = loginResponse.getUser().getUserId();
-                            saveId(id);
-                            saveAuthToken(token);
-                            Toast.makeText(Auth_activity.this, "Авторизация успешна", Toast.LENGTH_SHORT).show();
-                            Intent intent = new Intent(Auth_activity.this, MainActivity.class);
-                            startActivity(intent);
-                            finish();
-                        } else {
-                            Toast.makeText(Auth_activity.this, "Ошибка: " + loginResponse.getMessage(), Toast.LENGTH_SHORT).show();
-                        }
-                    } else {
-                        String errorMessage = "Неверный логин или пароль"; // Сообщение по умолчанию
-
-                        if (response.errorBody() != null) {
-                            // Пытаемся распарсить ошибку
-                            try {
-                                JsonObject errorJson = new JsonParser().parse(response.errorBody().string()).getAsJsonObject();
-                                if (errorJson.has("message")) {
-                                    errorMessage = errorJson.get("message").getAsString();
-                                }
-                            } catch (Exception e) {
-                                Log.e("API_ERROR", "Ошибка парсинга ответа", e);
-                            }
-                        }
-                        showError(errorMessage);
-                    }
-                }
-
-                @Override
-                public void onFailure(Call<LoginResponse> call, Throwable t) {
-                    Toast.makeText(Auth_activity.this, "Ошибка сети: " + t.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-            });
-
-
-
-
-
+            if (validateInput()) return;
+            performManualLogin();
         });
     }
 
+    private void restoreCheckboxState() {
+        SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+        save_me.setChecked(prefs.getBoolean("saveThis", false));
+    }
+
+    private void attemptAutoLogin() {
+        SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+        boolean shouldRemember = prefs.getBoolean("saveThis", false);
+        String savedLogin = prefs.getString("login", "");
+        String savedPassword = prefs.getString("password", "");
+
+        if (shouldRemember && !savedLogin.isEmpty() && !savedPassword.isEmpty()) {
+            isAutoLoginAttempt = true;
+            login(savedLogin, savedPassword, true);
+        }
+    }
+
+    private boolean validateInput() {
+        if (Objects.requireNonNull(etlogin.getText()).toString().isEmpty() ||
+                Objects.requireNonNull(etpassword.getText()).toString().isEmpty()) {
+            showError("Введите данные для входа");
+            return true;
+        }
+        return false;
+    }
+
+    private void performManualLogin() {
+        String login = etlogin.getText().toString();
+        String password = etpassword.getText().toString();
+        login(login, password, false);
+    }
+
+    private void login(String login, String password, boolean isAutoLogin) {
+        LoginRequest loginRequest = new LoginRequest(login, password);
+        ApiService apiService = RetrofitClient.getApiService();
+        call = apiService.loginUser(loginRequest);
+
+        call.enqueue(new Callback<LoginResponse>() {
+            @Override
+            public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    handleLoginSuccess(response.body(), isAutoLogin);
+                } else {
+                    handleLoginError(response, isAutoLogin);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<LoginResponse> call, Throwable t) {
+                handleNetworkError(t, isAutoLogin);
+            }
+        });
+    }
+
+    private void handleLoginSuccess(LoginResponse response, boolean isAutoLogin) {
+        saveAuthData(response.getToken(), response.getUser().getUserId(), response.getUser().getRole());
+
+        if (!isAutoLogin) {
+            Toast.makeText(Auth_activity.this, "Авторизация успешна", Toast.LENGTH_SHORT).show();
+        }
+
+        if (isAutoLoginAttempt) {
+            isAutoLoginAttempt = false;
+        }
+
+        startMainActivity();
+    }
+
+    private void saveAuthData(String token, int userId, String role) {
+        saveAuthToken(token);
+        saveId(userId);
+        saveRole(role);
+
+        // Сохранение данных для авто-входа только при ручном входе с флажком
+        if (!isAutoLoginAttempt && save_me.isChecked()) {
+            saveLoginPass(
+                    etlogin.getText().toString(),
+                    etpassword.getText().toString(),
+                    true
+            );
+        }
+    }
+
+    private void handleLoginError(Response<LoginResponse> response, boolean isAutoLogin) {
+        String errorMessage = "Неверный логин или пароль";
+
+        if (isAutoLogin) {
+            showError("Автоматический вход не удался. Войдите вручную");
+            clearAutoLoginData();
+        } else {
+            try {
+                if (response.errorBody() != null) {
+                    JsonObject errorJson = new JsonParser().parse(response.errorBody().string()).getAsJsonObject();
+                    if (errorJson.has("message")) {
+                        errorMessage = errorJson.get("message").getAsString();
+                    }
+                }
+            } catch (Exception e) {
+                Log.e("API_ERROR", "Ошибка парсинга ответа", e);
+            }
+            showError(errorMessage);
+        }
+    }
+
+    private void handleNetworkError(Throwable t, boolean isAutoLogin) {
+        if (isAutoLogin) {
+            showError("Ошибка сети при автоматическом входе");
+            clearAutoLoginData();
+        } else {
+            Toast.makeText(Auth_activity.this, "Ошибка сети: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void clearAutoLoginData() {
+        saveLoginPass("", "", false);
+        save_me.setChecked(false);
+    }
+
+    private void startMainActivity() {
+        startActivity(new Intent(Auth_activity.this, MainActivity.class));
+        finish();
+    }
+
     private void saveId(int id) {
-        SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
-        SharedPreferences.Editor editor = preferences.edit();
+        SharedPreferences.Editor editor = getAuthPrefs().edit();
         editor.putString("id", String.valueOf(id));
         editor.apply();
+    }
+    private void saveRole(String role) {
+        SharedPreferences.Editor editor = getAuthPrefs().edit();
+        editor.putString("role", String.valueOf(role));
+        editor.apply();
+    }
+
+    private void saveAuthToken(String token) {
+        RetrofitClient.setAuthToken(token);
+        SharedPreferences.Editor editor = getAuthPrefs().edit();
+        editor.putString("token", token);
+        editor.apply();
+    }
+
+    private void saveLoginPass(String login, String password, boolean saveThis) {
+        SharedPreferences.Editor editor = getAuthPrefs().edit();
+        editor.putString("login", login);
+        editor.putString("password", password);
+        editor.putBoolean("saveThis", saveThis);
+        editor.apply();
+    }
+
+    private SharedPreferences getAuthPrefs() {
+        return getSharedPreferences("auth", MODE_PRIVATE);
     }
 
     private void showError(String message) {
@@ -114,18 +215,10 @@ public class Auth_activity extends AppCompatActivity {
                 Toast.makeText(Auth_activity.this, message, Toast.LENGTH_SHORT).show()
         );
     }
-    private void saveAuthToken(String token) {
-        RetrofitClient.setAuthToken(token);
-        SharedPreferences preferences = getSharedPreferences("auth", MODE_PRIVATE);
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putString("token", token);
-        editor.apply();
-    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (call != null) {
-            call.cancel(); // Отмена запроса
-        }
+        if (call != null) call.cancel();
     }
 }
