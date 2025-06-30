@@ -19,6 +19,7 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Задача"
@@ -42,7 +43,7 @@
             >
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/SurnameField"
+                android:id="@+id/TaskTittleField"
                 app:errorEnabled="true"
                 android:layout_width="match_parent"
                 android:textColor="@color/black"
@@ -63,7 +64,7 @@
             >
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/FirstnameField"
+                android:id="@+id/TaskDescriptionField"
                 android:layout_width="match_parent"
                 android:textColor="@color/black"
                 app:errorEnabled="true"
@@ -78,6 +79,7 @@
             android:orientation="horizontal"
             >
             <TextView
+                android:id="@+id/beforeTaskType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14dp"
@@ -96,6 +98,14 @@
 
             </com.jaredrummler.materialspinner.MaterialSpinner>
         </LinearLayout>
+        <CheckBox
+            android:id="@+id/is_important"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Важная"
+            android:textColor="@color/black">
+
+        </CheckBox>
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,6 +114,7 @@
             android:orientation="horizontal"
             >
             <TextView
+                android:id="@+id/beforeUser"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="14dp"
@@ -111,26 +122,15 @@
                 android:text="Исполняющий* - "
                 >
             </TextView>
-            <com.jaredrummler.materialspinner.MaterialSpinner
-                android:id="@+id/RoleSpinner"
+            <Button
+                android:id="@+id/userPickerButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:backgroundTint="#abffff"
-                android:textSize="18dp"
-                android:textColor="@color/black"
-                >
+                android:textColor="@color/white"
+                android:text="Выбрать">
 
-            </com.jaredrummler.materialspinner.MaterialSpinner>
+            </Button>
         </LinearLayout>
-
-        <LinearLayout
-            android:orientation="vertical"
-            android:id="@+id/StaffArray"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-        </LinearLayout>
-
         <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -178,7 +178,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Время сдачи* — ">
+                android:text="Время сдачи — ">
 
             </TextView>
             <Button
@@ -193,21 +193,21 @@
         </LinearLayout>
 
         <Button
-            android:id="@+id/btn_cancel_staff"
+            android:id="@+id/btn_cancel_task"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             style="@style/Widget.MaterialComponents.Button.OutlinedButton"
             android:text="Отменить"/>
         <Button
-            android:id="@+id/btn_save_staff"
+            android:id="@+id/btn_save_task"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:textColor="@color/white"
             android:text="Добавить"/>
         <Button
-            android:id="@+id/btn_delete_staff"
+            android:id="@+id/btn_delete_task"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"

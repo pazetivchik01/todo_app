@@ -6,6 +6,7 @@ import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.LoginRequest;
 import com.example.todoapp.Models.LoginResponse;
 import com.example.todoapp.Models.Task;
+import com.example.todoapp.Models.TaskType;
 import com.example.todoapp.Models.User;
 
 import java.util.List;
@@ -35,6 +36,8 @@ public interface ApiService {
     Call<List<Task>> getAssignedTasks();
     @GET("task/created-by")
     Call<List<Task>> getCreatedByUserTasks();
+    @GET("tasktype")
+    Call<List<TaskType>> getTaskTypes();
     @PATCH("task/confirmed/{taskId}")
     Call<String> confirmedTask(@Path("taskId") int taskId, @Body boolean flag);
 }

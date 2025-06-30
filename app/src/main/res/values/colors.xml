@@ -9,4 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="grey">#565656</color>
     <color name="blue">#00F2FF</color>
+    <color name="red">#FF0000</color>
 </resources>
