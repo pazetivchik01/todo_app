@@ -1,6 +1,6 @@
 package com.example.todoapp;
 
-import static com.example.todoapp.ui.StaffFragment.StaffFragment.isEdit;
+import static com.example.todoapp.ui.StaffFragment.StaffFragment.isEditStaff;
 
 import android.app.Dialog;
 import android.content.Context;
@@ -104,14 +104,14 @@ public class StaffDialog extends Dialog {
             if (etSurname.getText().toString().isEmpty() ||
                     etName.getText().toString().isEmpty() ||
                     etLogin.getText().toString().isEmpty() ||
-                    (etPassword.getText().toString().isEmpty() && !isEdit) ) {
+                    (etPassword.getText().toString().isEmpty() && !isEditStaff) ) {
                 if (etSurname.getText().toString().isEmpty())
                     etSurname.setError("Обязательное поле!");
                 if (etName.getText().toString().isEmpty())
                     etName.setError("Обязательное поле!");
                 if (etLogin.getText().toString().isEmpty())
                     etLogin.setError("Обязательное поле!");
-                if (etPassword.getText().toString().isEmpty() && !isEdit)
+                if (etPassword.getText().toString().isEmpty() && !isEditStaff)
                     etPassword.setError("Обязательное поле!");
                 return;
 

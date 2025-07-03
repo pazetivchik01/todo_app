@@ -28,6 +28,7 @@ import com.google.android.material.bottomsheet.BottomSheetDialog;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -98,8 +99,6 @@ public class MyTaskFragment extends Fragment {
 
     private void showTasks(List<Task> tasks) {
         try {
-
-
             LayoutInflater inflater = LayoutInflater.from(getContext());
             for (Task task : tasks) {
 
@@ -118,16 +117,27 @@ public class MyTaskFragment extends Fragment {
                 SimpleDateFormat sdfInput = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
                 SimpleDateFormat sdfOutput = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
                 try {
-                    Log.d("DateDebug", "StartDate: " + task.getStartDate());
-                    Log.d("DateDebug", "DueDate: " + task.getDueDate());
+                    String startDateStr = task.getStartDate();
+                    String dueDateStr = task.getDueDate();
 
-                    Date date = sdfInput.parse(task.getStartDate());
+                    Date date;
+                    if (startDateStr != null && !startDateStr.isEmpty()) {
+                        date = sdfInput.parse(startDateStr);
+                    } else {
+                        date = new Date(); // сегодняшняя дата
+                    }
                     tvStartDate.setText(sdfOutput.format(date));
-                    date = sdfInput.parse(task.getDueDate());
-                    tvEndDate.setText(sdfOutput.format(date));
+
+                    if (dueDateStr != null && !dueDateStr.isEmpty()) {
+                        date = sdfInput.parse(dueDateStr);
+                        tvEndDate.setText(sdfOutput.format(date));
+                    } else {
+                        tvEndDate.setText("нет");
+                    }
                 } catch (ParseException exception) {
-                    showError("Ошибка преобразования даты " + exception.getMessage() );
+                    showError("Ошибка преобразования даты " + exception.getMessage());
                 }
+
 
                 btnStatus.setText("В работе");
                 countPerson.setText(String.valueOf(task.getAssignments().size()));

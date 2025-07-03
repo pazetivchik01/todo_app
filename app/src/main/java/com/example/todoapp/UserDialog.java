@@ -1,5 +1,7 @@
 package com.example.todoapp;
 
+import static com.example.todoapp.ui.home.HomeFragment.isEditTask;
+
 import android.app.Dialog;
 import android.content.Context;
 import android.graphics.Color;
@@ -38,7 +40,12 @@ public class UserDialog extends Dialog {
     private final UserListener listener;
     private LinearLayout userContainer;
     private Button btnOk, btnCancel;
-    private List<Integer> idUser;
+    public List<Integer> idUser = new ArrayList<>();
+    public List<Integer> selectedUser = new ArrayList<>();
+
+    public void setSelectedUser(List<Integer> ids){
+        selectedUser = ids;
+    }
 
     public UserDialog(@NonNull Context context, UserListener listener) {
         super(context);
@@ -71,7 +78,7 @@ public class UserDialog extends Dialog {
 //                listener.onFiltersCleared();
 //            }
 //        });
-
+        btnCancel.setOnClickListener(v -> dismiss());
         // Кнопка применения
         btnOk.setOnClickListener(v -> {
             idUser = getSelectionUser();
@@ -97,15 +104,28 @@ public class UserDialog extends Dialog {
                     if (response.isSuccessful() && response.body() != null) {
                         List<User> users = response.body();
                         for (User user : users) {
-                            String userName = user.getSurname() +
-                                    user.getFirstName() + " ." +
-                                    (!Objects.equals(user.getLastName(), "") ? user.getLastName() + "."
-                                            : "");
+                            String userName = "";
+                            if (user.getSurname() != null && !user.getSurname().isEmpty()) {
+                                userName += user.getSurname() + " ";
+                            }
+                            if (user.getFirstName() != null && !user.getFirstName().isEmpty()) {
+                                userName += user.getFirstName().trim().charAt(0) + ". ";
+                            }
+                            if (user.getLastName() != null && !user.getLastName().isEmpty()) {
+                                userName += user.getLastName().trim().charAt(0) + ". ";
+                            }
+                            userName = userName.trim();
+
+                            Log.d("userName", userName);
                             CheckBox checkBox = new CheckBox(getContext());
                             checkBox.setText(userName);
                             checkBox.setTag(user.getUserId());
+                            checkBox.setTextColor(Color.rgb(0,0,0));
                             // Добавляем CheckBox в контейнер
                             userContainer.addView(checkBox);
+                            if(isEditTask){
+                                setSelectionUser(selectedUser);
+                            }
                         }
                     } else {
                         showError("Ошибка при пользователей (метод)");
@@ -149,4 +169,19 @@ public class UserDialog extends Dialog {
         }
         return selectedUserIds;
     }
+    public void setSelectionUser(List<Integer> selectedUser) {
+        for (int i = 0; i < userContainer.getChildCount(); i++) {
+            View child = userContainer.getChildAt(i);
+
+            if (child instanceof CheckBox) {
+                CheckBox checkBox = (CheckBox) child;
+                int userId = (int) checkBox.getTag();
+
+                // Ставим флажок, если ID есть в списке
+                checkBox.setChecked(selectedUser.contains(userId));
+            }
+        }
+    }
+
+
 }

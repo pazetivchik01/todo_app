@@ -59,8 +59,8 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
     private void init_retrofit() {
         retrofit = new Retrofit.Builder()
-                .baseUrl("http://192.167.1.5:5131/api/") //Базовая часть адреса
-                .addConverterFactory(GsonConverterFactory.create()) //Конвертер, необходимый для преобразования JSON'а в объекты
+                .baseUrl(RetrofitClient.BASE_URL)
+                .addConverterFactory(GsonConverterFactory.create())
                 .build();
     }
 

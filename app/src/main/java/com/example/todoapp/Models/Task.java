@@ -23,10 +23,6 @@ public class Task {
     private int typeId;
     @SerializedName("status")
     private boolean status;
-    @SerializedName("created_at")
-    private String createdAt;
-    @SerializedName("created_by")
-    private int createdBy;
     @SerializedName("completed_at")
     private String completedAt;
     @SerializedName("is_confirmed")
@@ -104,23 +100,6 @@ public class Task {
     public void setStatus(boolean status) {
         this.status = status;
     }
-
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(String createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public int getCreatedBy() {
-        return createdBy;
-    }
-
-    public void setCreatedBy(int createdBy) {
-        this.createdBy = createdBy;
-    }
-
     public String getCompletedAt() {
         return completedAt;
     }
@@ -145,19 +124,19 @@ public class Task {
         this.assignments = assignments;
     }
 
-    public class TaskAssignments{
+    public static class TaskAssignments{
         @SerializedName("assignment_id")
-        private int assignmentId;
+        public int assignmentId;
         @SerializedName("task_id")
-        private int taskId;
+        public int taskId;
         @SerializedName("user_id")
-        private int userId;
+        public int userId;
         @SerializedName("assigned_at")
-        private String assignedAt;
+        public String assignedAt;
         @SerializedName("assigned_by")
-        private int assignedBy;
+        public int assignedBy;
         @SerializedName("to_delete")
-        private boolean toDelete;
+        public boolean toDelete;
 
         public int getAssignmentId() {
             return assignmentId;

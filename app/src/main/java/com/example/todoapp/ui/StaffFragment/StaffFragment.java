@@ -8,9 +8,6 @@ import androidx.fragment.app.Fragment;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -19,7 +16,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
-import com.example.todoapp.MainActivity;
 import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.User;
@@ -29,14 +25,9 @@ import com.example.todoapp.StaffDialog;
 import com.example.todoapp.databinding.ActivityMainBinding;
 
 import com.google.android.material.snackbar.Snackbar;
-import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import java.sql.Time;
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
@@ -50,7 +41,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
     private LinearLayout container;
 
-    public static boolean isEdit = false;
+    public static boolean isEditStaff = false;
 
     public StaffFragment() {
     }
@@ -77,7 +68,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
             @Override
             public void onClick(View v) {
                 StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
-                isEdit = false;
+                isEditStaff = false;
                 dialog.show();
             }
         });
@@ -147,7 +138,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
                     StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
                     dialog.show();
-                    isEdit = true;
+                    isEditStaff = true;
                     dialog.btnDelete.setVisibility(View.VISIBLE);
                     dialog.etPass.setErrorEnabled(false);
                     dialog.setTitleText("Редактирование");
@@ -182,7 +173,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
     @Override
     public void onOptionsApplied(String surname, String firstName, String thirdName, String role, String login, String password, int userId) {
         ApiService apiService = RetrofitClient.getApiService();
-        if(isEdit) {
+        if(isEditStaff) {
             StaffRequest request = new StaffRequest(userId, surname, firstName, thirdName, role, login, password);
             Call<StaffResponse> call = apiService.updateUser(request);
             call.enqueue(new Callback<StaffResponse>() {
