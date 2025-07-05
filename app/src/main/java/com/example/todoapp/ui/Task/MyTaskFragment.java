@@ -6,7 +6,10 @@ import android.content.DialogInterface;
 import android.graphics.Color;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 
 import android.util.Log;
 import android.view.Gravity;
@@ -20,10 +23,14 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
+import com.example.todoapp.MainActivity;
 import com.example.todoapp.Models.Task;
 import com.example.todoapp.R;
 import com.example.todoapp.RetrofitClient;
+import com.example.todoapp.databinding.FragmentHomeBinding;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.navigation.NavigationView;
+import com.google.android.material.snackbar.Snackbar;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -40,9 +47,10 @@ import retrofit2.Response;
 
 public class MyTaskFragment extends Fragment {
 
-
-
     private LinearLayout cardsContainer;
+    View view;
+    public int taskCount = 0;
+
 
     public MyTaskFragment() {
         // Required empty public constructor
@@ -63,12 +71,26 @@ public class MyTaskFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_personal_task, container, false);
+        view = inflater.inflate(R.layout.fragment_personal_task, container, false);
         cardsContainer = view.findViewById(R.id.cards_container);
         loadMyTasks();
 
 
         return view;
+    }
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        view.post(new Runnable() {
+            @Override
+            public void run() {
+                if (getActivity() instanceof MainActivity) {
+                    MainActivity mainActivity = (MainActivity) getActivity();
+                    mainActivity.updateNavigationHeaderTaskCount(taskCount);
+                }
+            }
+        });
     }
 
     private void loadMyTasks() {
@@ -97,9 +119,11 @@ public class MyTaskFragment extends Fragment {
         });
     }
 
+
     private void showTasks(List<Task> tasks) {
         try {
             LayoutInflater inflater = LayoutInflater.from(getContext());
+            int count = 0;
             for (Task task : tasks) {
 
                 View taskView = inflater.inflate(R.layout.card_layout, cardsContainer, false);
@@ -138,8 +162,13 @@ public class MyTaskFragment extends Fragment {
                     showError("Ошибка преобразования даты " + exception.getMessage());
                 }
 
-
-                btnStatus.setText("В работе");
+                if(task.isConfirmed() && !task.isStatus()) {
+                    btnStatus.setText("На проверке");
+                    btnStatus.setBackgroundColor(Color.rgb(255,255,0));
+                    btnStatus.setTextColor(Color.BLACK);
+                }
+                else
+                    btnStatus.setText("В работе");
                 countPerson.setText(String.valueOf(task.getAssignments().size()));
 
                 if (tasks.indexOf(task) < tasks.size() - 1) {
@@ -155,14 +184,19 @@ public class MyTaskFragment extends Fragment {
                     @Override
                     public void onClick(View v) {
 
-                        showBottomSheet(tvTitle.getText().toString(), task.getDescription(), task.isImportant(),
+                        showBottomSheet(task.getTaskId() ,tvTitle.getText().toString(), task.getDescription(), task.isImportant(),
                                 tvStartDate.getText().toString(),
                                 tvEndDate.getText().toString(), task.getAssignments().size(),
                                 cardsContainer);
                     }
                 });
                 cardsContainer.addView(taskView);
+                count++;
             }
+            taskCount = count;
+            onViewCreated(getView(), getArguments());
+
+
 
             if (tasks.isEmpty()) {
                 TextView emptyView = new TextView(getContext());
@@ -176,7 +210,7 @@ public class MyTaskFragment extends Fragment {
         }
 
     }
-    private void showBottomSheet(String title, String description, boolean isImportnant,
+    private void showBottomSheet(int taskId, String title, String description, boolean isImportnant,
                                  String startDate, String endDate,
             int personCount
             ,View cardView) {
@@ -210,8 +244,8 @@ public class MyTaskFragment extends Fragment {
                         .setPositiveButton("Да", new DialogInterface.OnClickListener() {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
-                                Toast.makeText(getContext(), "Задача сдана на проверку", Toast.LENGTH_LONG).show();
-                                cardsContainer.removeView(cardView);
+                                sendTaskToReview(taskId);
+                                loadMyTasks();
                                 bottomSheetDialog.dismiss();
                             }
                         })
@@ -221,6 +255,28 @@ public class MyTaskFragment extends Fragment {
         });
 
         bottomSheetDialog.show();
+    }
+    public void showInfo(String info){
+        Snackbar.make(getView(), info, Snackbar.LENGTH_LONG).show();
+    }
+    private void sendTaskToReview(int taskId){
+        ApiService apiService = RetrofitClient.getApiService();
+        Call<String> call = apiService.confirmedTask(taskId, true);
+        call.enqueue(new Callback<String>() {
+            @Override
+            public void onResponse(Call<String> call, Response<String> response) {
+                if(response.isSuccessful()){
+                    showInfo("Задача сдана на проверку");
+                }
+                else
+                    showError("Ошибка при сдаче задачи на проверку (метод)");
+            }
+
+            @Override
+            public void onFailure(Call<String> call, Throwable t) {
+                showError("Ошибка при сдаче задачи на проверку (сеть)");
+            }
+        });
     }
     private void showError(String message) {
         Log.d("FUNC", message);

@@ -1,15 +1,19 @@
 package com.example.todoapp;
 
 import android.app.Application;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.todoapp.Models.LoginRequest;
@@ -97,8 +101,10 @@ public class Auth_activity extends AppCompatActivity {
         call.enqueue(new Callback<LoginResponse>() {
             @Override
             public void onResponse(Call<LoginResponse> call, Response<LoginResponse> response) {
+                LoginResponse loginResponse = response.body();
                 if (response.isSuccessful() && response.body() != null) {
-                    handleLoginSuccess(response.body(), isAutoLogin);
+                    handleLoginSuccess(response.body(), isAutoLogin, loginResponse.getUser().getFirstName(), loginResponse.getUser().getLastName());
+
                 } else {
                     handleLoginError(response, isAutoLogin);
                 }
@@ -111,7 +117,7 @@ public class Auth_activity extends AppCompatActivity {
         });
     }
 
-    private void handleLoginSuccess(LoginResponse response, boolean isAutoLogin) {
+    private void handleLoginSuccess(LoginResponse response, boolean isAutoLogin, String firstName, String lastName) {
         saveAuthData(response.getToken(), response.getUser().getUserId(), response.getUser().getRole());
 
         if (!isAutoLogin) {
@@ -122,7 +128,7 @@ public class Auth_activity extends AppCompatActivity {
             isAutoLoginAttempt = false;
         }
 
-        startMainActivity();
+        startMainActivity(firstName, lastName);
     }
 
     private void saveAuthData(String token, int userId, String role) {
@@ -139,7 +145,6 @@ public class Auth_activity extends AppCompatActivity {
             );
         }
     }
-
     private void handleLoginError(Response<LoginResponse> response, boolean isAutoLogin) {
         String errorMessage = "Неверный логин или пароль";
 
@@ -175,8 +180,11 @@ public class Auth_activity extends AppCompatActivity {
         save_me.setChecked(false);
     }
 
-    private void startMainActivity() {
-        startActivity(new Intent(Auth_activity.this, MainActivity.class));
+    private void startMainActivity(String firstName, String lastName) {
+        Intent intent = new Intent(Auth_activity.this, MainActivity.class);
+        intent.putExtra("user_name", firstName + " " + lastName);
+        startActivity(intent);
+
         finish();
     }
 

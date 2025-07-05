@@ -15,10 +15,10 @@
             android:icon="@drawable/ic_task"
             android:title="Поручения"
             />
-        <item
-            android:id="@+id/nav_statistics"
-            android:icon="@drawable/chart"
-            android:title="Статистика" />
+<!--        <item-->
+<!--            android:id="@+id/nav_statistics"-->
+<!--            android:icon="@drawable/chart"-->
+<!--            android:title="Статистика" />-->
         <item
             android:id="@+id/nav_staff"
             android:icon="@drawable/account_group"

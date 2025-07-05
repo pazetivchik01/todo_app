@@ -126,15 +126,15 @@ public class Task {
 
     public static class TaskAssignments{
         @SerializedName("assignment_id")
-        public int assignmentId;
+        public Integer assignmentId;
         @SerializedName("task_id")
-        public int taskId;
+        public Integer taskId;
         @SerializedName("user_id")
-        public int userId;
+        public Integer userId;
         @SerializedName("assigned_at")
         public String assignedAt;
         @SerializedName("assigned_by")
-        public int assignedBy;
+        public Integer assignedBy;
         @SerializedName("to_delete")
         public boolean toDelete;
 

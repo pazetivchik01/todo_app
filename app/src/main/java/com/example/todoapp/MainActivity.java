@@ -3,8 +3,11 @@ package com.example.todoapp;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.Menu;
+import android.view.View;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.android.material.navigation.NavigationView;
@@ -28,6 +31,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
     private AppBarConfiguration mAppBarConfiguration;
     public Retrofit retrofit;
+    ActivityMainBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,26 +41,31 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
         is_login();
 
-        com.example.todoapp.databinding.ActivityMainBinding binding = ActivityMainBinding.inflate(getLayoutInflater());
+        binding = ActivityMainBinding.inflate(getLayoutInflater());
 
         setContentView(binding.getRoot());
 
         setSupportActionBar(binding.appBarMain.toolbar);
+        String userName = getIntent().getStringExtra("user_name");
 
+        if (userName != null) {
+            updateNavigationHeaderUserName(userName);
+        }
         DrawerLayout drawer = binding.drawerLayout;
         NavigationView navigationView = binding.navView;
-        // Passing each menu ID as a set of Ids because each
-        // menu should be considered as top level destinations.
+
+//        mAppBarConfiguration = new AppBarConfiguration.Builder(
+//                R.id.nav_task, R.id.nav_home, R.id.nav_statistics, R.id.nav_staff)
+//                .setOpenableLayout(drawer)
+//                .build();
         mAppBarConfiguration = new AppBarConfiguration.Builder(
-                R.id.nav_task, R.id.nav_home, R.id.nav_statistics, R.id.nav_staff)
+                R.id.nav_task, R.id.nav_home, R.id.nav_staff)
                 .setOpenableLayout(drawer)
                 .build();
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
-
     }
-
     private void init_retrofit() {
         retrofit = new Retrofit.Builder()
                 .baseUrl(RetrofitClient.BASE_URL)
@@ -165,4 +174,30 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
 
     }
 
+    public void updateNavigationHeaderTaskCount( int number) {
+        if (binding == null || binding.navView == null) {
+            Log.d("MainActivity", "Binding or NavigationView is null, skipping header update");
+            return;
+        }
+        NavigationView navigationView = binding.navView;
+        if (navigationView != null) {
+            View headerView = navigationView.getHeaderView(0);
+            TextView activeTaskView = headerView.findViewById(R.id.active_task);
+
+            activeTaskView.setText("Количество активных задач: " + number);
+        }
+    }
+    public void updateNavigationHeaderUserName(String userName) {
+        if (binding == null || binding.navView == null) {
+            Log.d("MainActivity", "Binding or NavigationView is null, skipping header update");
+            return;
+        }
+        NavigationView navigationView = binding.navView;
+        if (navigationView != null) {
+            View headerView = navigationView.getHeaderView(0);
+            TextView userNameView = headerView.findViewById(R.id.user_name);
+
+            userNameView.setText(userName);
+        }
+    }
 }

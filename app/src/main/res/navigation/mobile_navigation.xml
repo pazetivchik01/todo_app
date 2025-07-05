@@ -12,11 +12,11 @@
         android:label="Мои задачи"
         tools:layout="@layout/fragment_personal_task" />
 
-    <fragment
-        android:id="@+id/nav_statistics"
-        android:name="com.example.todoapp.ui.statistic.StatisticsFragment"
-        android:label="Статистика"
-        tools:layout="@layout/fragment_statistics" />
+<!--    <fragment-->
+<!--        android:id="@+id/nav_statistics"-->
+<!--        android:name="com.example.todoapp.ui.statistic.StatisticsFragment"-->
+<!--        android:label="Статистика"-->
+<!--        tools:layout="@layout/fragment_statistics" />-->
 
     <fragment
         android:id="@+id/nav_home"

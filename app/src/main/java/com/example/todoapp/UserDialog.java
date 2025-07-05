@@ -40,6 +40,7 @@ public class UserDialog extends Dialog {
     private final UserListener listener;
     private LinearLayout userContainer;
     private Button btnOk, btnCancel;
+
     public List<Integer> idUser = new ArrayList<>();
     public List<Integer> selectedUser = new ArrayList<>();
 

@@ -2,10 +2,12 @@ package com.example.todoapp;
 
 import static com.example.todoapp.ui.home.HomeFragment.isEditTask;
 
+import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.app.Dialog;
 import android.app.TimePickerDialog;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -39,6 +41,27 @@ import retrofit2.Response;
 
 public class TaskDialog extends Dialog implements UserDialog.UserListener {
 
+
+    public void setTaskId(int taskId) {
+        this.taskId = taskId;
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public boolean isConfirmed() {
+        return isConfirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        isConfirmed = confirmed;
+    }
+
+    public void setComplitedAt(Calendar complitedAt) {
+        this.complitedAt = complitedAt;
+    }
+
     public interface TaskListener {
 
         void onCreateTask(String taskTitle,
@@ -60,7 +83,6 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                         boolean status,
                         Calendar completedAt,
                         boolean isConfirmed,
-
                         List<Task.TaskAssignments> assignments);
         void onDeleteTask(int taskId);
     }
@@ -70,18 +92,26 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
     private TextView title, beforeTaskType;
     private TextInputEditText etTaskTitle, etTaskDescription;
     public MaterialSpinner taskTypeSpinner;
-    private Button btnConfirm, btnCancel, btnDateStart, btnDateEnd, btnTimeEnd, btnUserPicker;
-    public Button btnDelete;
+    private Button btnCancel, btnDateStart, btnDateEnd, btnTimeEnd, btnUserPicker;
+    public Button btnDeleteTask, btnConfirm;
     public Calendar dateStart, dateEnd;
     public Calendar timeEnd;
     public int taskType = 0;
-    public UserDialog userDialog = new UserDialog(getContext(), TaskDialog.this);
+    private int taskId = 0;
+    private boolean status;
+    private boolean isConfirmed;
+    private Calendar complitedAt;
+    public UserDialog userDialog;
     private CheckBox isImportant;
     private List<Integer> idTaskType = new ArrayList<>();
     private List<Integer> idUser = new ArrayList<>();
     private List<Task.TaskAssignments> taskAssignments = new ArrayList<>();
+
 /////////////////////////////////
 
+    public void setTaskAssignments(List<Task.TaskAssignments> assignments){
+        this.taskAssignments = assignments;
+    }
     public void setStartDate(Calendar s) {
         SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
         String date = sdf.format(s.getTime());
@@ -92,6 +122,11 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         String date = sdf.format(e.getTime());
         btnDateEnd.setText(date);
     }
+    public void setEndTime(Calendar t){
+        SimpleDateFormat sdf = new SimpleDateFormat("HH:mm", Locale.getDefault());
+        String date = sdf.format(t.getTime());
+        btnTimeEnd.setText(date);
+    }
 
 
     public void setIsImportant(boolean state){
@@ -99,6 +134,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
     }
 
     public void setSelectUser(List<Integer> usersId){
+        if(userDialog != null)
         userDialog.selectedUser = usersId;
     }
 
@@ -139,7 +175,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         btnDateStart = findViewById(R.id.datePickerStart);
         btnDateEnd = findViewById(R.id.datePickerEnd);
         btnTimeEnd = findViewById(R.id.timePickerEnd);
-        btnDelete = findViewById(R.id.btn_delete_task);
+        btnDeleteTask = findViewById(R.id.btn_delete_task);
         btnConfirm = findViewById(R.id.btn_save_task);
         btnCancel = findViewById(R.id.btn_cancel_task);
 
@@ -147,7 +183,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         initTaskOfTypeSpinner(adapterTask);
         adapterTask.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         taskTypeSpinner.setAdapter(adapterTask);
-
+        userDialog = new UserDialog(getContext(), TaskDialog.this);
         Window window = getWindow();
         if (window != null) {
             window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
@@ -157,9 +193,10 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
 
 
 
-        btnDateStart.setOnClickListener(v -> dateStart = showDatePickerDialog(btnDateStart));
-        btnDateEnd.setOnClickListener(v -> dateEnd = showDatePickerDialog(btnDateEnd));
-        btnTimeEnd.setOnClickListener(v -> timeEnd = showTimePickerDialog(btnTimeEnd));
+        btnDateStart.setOnClickListener(v -> showDatePickerDialog(btnDateStart, true));
+        btnDateEnd.setOnClickListener(v -> showDatePickerDialog(btnDateEnd, false));
+        btnTimeEnd.setOnClickListener(v -> showTimePickerDialog(btnTimeEnd));
+
         btnUserPicker.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -172,12 +209,20 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         btnCancel.setOnClickListener(v -> {
             dismiss();
         });
-        btnDelete.setOnClickListener(new View.OnClickListener() {
+        btnDeleteTask.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 if(listener != null) {
-//                    listener.onDeleteTask();//////////// -----------------------------_!!!!!!!!!!!!!!!!!! что в скобках
-                    dismiss();
+                    new AlertDialog.Builder(getContext())
+                            .setTitle("Удаление задачи")
+                            .setMessage("Вы действительно желаете удалить задачу?")
+                            .setPositiveButton(android.R.string.ok,new DialogInterface.OnClickListener() {
+                                public void onClick(DialogInterface dialog, int which) {
+                                    listener.onDeleteTask(taskId);
+                                    dismiss();
+                                }
+                            }).setNegativeButton(android.R.string.cancel, null)
+                            .show();
                 }
             }
         });
@@ -188,7 +233,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                     etTaskDescription.getText().toString().isEmpty() ||
                     taskTypeSpinner.getSelectedIndex() == -1 ||
                     dateEnd == null) ||
-                    ((dateEnd != null && dateStart != null) && dateEnd.after(dateStart))) {
+                    ((dateEnd != null && dateStart != null) && dateEnd.before(dateStart))) {
                     if(etTaskTitle.getText().toString().isEmpty())
                         etTaskTitle.setError("Обязательное поле!");
                     if(etTaskDescription.getText().toString().isEmpty())
@@ -207,16 +252,37 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
 
 
 
-            for(int i = 0; i < idUser.size(); i++){
-                Task.TaskAssignments taskAssignments1 = new Task.TaskAssignments();
-                taskAssignments1.userId = idUser.get(i);
-                taskAssignments1.toDelete = false;
-                taskAssignments.add(taskAssignments1);
+            if(isEditTask) {
+                // При редактировании: обновляем существующие назначения
+                updateTaskAssignments();
+            } else {
+                // При создании: создаём новые назначения
+                taskAssignments.clear();
+                for(int i = 0; i < idUser.size(); i++){
+                    Task.TaskAssignments taskAssignments1 = new Task.TaskAssignments();
+                    taskAssignments1.userId = idUser.get(i);
+                    taskAssignments1.toDelete = false;
+                    taskAssignments.add(taskAssignments1);
+                }
             }
 
-            if (listener != null) {
-                Log.e("test", String.valueOf(taskAssignments.size()));
-                listener.onCreateTask(
+            if(!isEditTask) {
+                if (listener != null) {
+                    listener.onCreateTask(
+                            etTaskTitle.getText().toString(),
+                            etTaskDescription.getText().toString(),
+                            idTaskType.get(taskTypeSpinner.getSelectedIndex()),
+                            isImportant.isChecked(),
+                            dateStart,
+                            dateEnd,
+                            timeEnd,
+                            taskAssignments
+                    );
+                }
+            }
+            else {
+                listener.onEditTask(
+                        taskId,
                         etTaskTitle.getText().toString(),
                         etTaskDescription.getText().toString(),
                         idTaskType.get(taskTypeSpinner.getSelectedIndex()),
@@ -224,6 +290,9 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                         dateStart,
                         dateEnd,
                         timeEnd,
+                        status,
+                        complitedAt,
+                        isConfirmed,
                         taskAssignments
                 );
             }
@@ -231,15 +300,58 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         });
 
     }
-    private Calendar showDatePickerDialog(Button but) {
+    private void updateTaskAssignments() {
+        // Помечаем существующие назначения как удаляемые, если их нет в новом списке
+        for (Task.TaskAssignments assignment : taskAssignments) {
+            if (!idUser.contains(assignment.userId)) {
+                assignment.toDelete = true;
+            } else {
+                assignment.toDelete = false; // Убираем пометку на удаление
+            }
+        }
+
+        // Добавляем новые назначения для пользователей, которых ещё нет
+        for (Integer userId : idUser) {
+            boolean exists = false;
+            for (Task.TaskAssignments assignment : taskAssignments) {
+                if (assignment.userId.equals(userId) && !assignment.toDelete) {
+                    exists = true;
+                    break;
+                }
+            }
+
+
+            if (!exists) {
+                Task.TaskAssignments newAssignment = new Task.TaskAssignments();
+                newAssignment.userId = userId;
+                newAssignment.toDelete = false;
+                newAssignment.taskId = taskId;
+                newAssignment.assignmentId = null;
+                newAssignment.assignedBy = null;
+                newAssignment.assignedAt = null;
+                taskAssignments.add(newAssignment);
+            }
+        }
+    }
+
+
+    private void showDatePickerDialog(Button but, boolean isStartDate) {
         Calendar calendar = Calendar.getInstance();
-        Calendar dateReturn = Calendar.getInstance();;
         DatePickerDialog datePickerDialog = new DatePickerDialog(
                 getContext(),
                 (view, year, month, dayOfMonth) -> {
-                    dateReturn.set(Calendar.YEAR, year);
-                    dateReturn.set(Calendar.MONTH, month);
-                    dateReturn.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+                    Calendar selectedDate = Calendar.getInstance();
+                    selectedDate.set(Calendar.YEAR, year);
+                    selectedDate.set(Calendar.MONTH, month);
+                    selectedDate.set(Calendar.DAY_OF_MONTH, dayOfMonth);
+
+                    // Устанавливаем выбранную дату в нужную переменную
+                    if (isStartDate) {
+                        dateStart = selectedDate;
+                    } else {
+                        dateEnd = selectedDate;
+                    }
+
                     String date = dayOfMonth + "." + (month + 1) + "." + year;
                     but.setText(date);
                 },
@@ -248,33 +360,31 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                 calendar.get(Calendar.DAY_OF_MONTH)
         );
         datePickerDialog.show();
-        return dateReturn;
     }
-    private Calendar showTimePickerDialog(Button but) {
-        // Получаем текущее время для отображения в диалоге
+
+    private void showTimePickerDialog(Button but) {
         Calendar calendar = Calendar.getInstance();
-        Calendar timeReturn = Calendar.getInstance();
         int hour = calendar.get(Calendar.HOUR_OF_DAY);
         int minute = calendar.get(Calendar.MINUTE);
 
-        // Создаём TimePickerDialog
         TimePickerDialog timePickerDialog = new TimePickerDialog(
                 getContext(),
                 (view, hourOfDay, minuteOfHour) -> {
-                    // Устанавливаем выбранное время в объект Calendar
-                    timeReturn.set(Calendar.HOUR_OF_DAY, hourOfDay);
-                    timeReturn.set(Calendar.MINUTE, minuteOfHour);
+                    Calendar selectedTime = Calendar.getInstance();
+                    selectedTime.set(Calendar.HOUR_OF_DAY, hourOfDay);
+                    selectedTime.set(Calendar.MINUTE, minuteOfHour);
 
-                    // Форматируем время для отображения на кнопке
+                    // Устанавливаем выбранное время
+                    timeEnd = selectedTime;
+
                     String time = String.format("%02d:%02d", hourOfDay, minuteOfHour);
                     but.setText(time);
                 },
                 hour,
                 minute,
-                true // 24-часовой формат
+                true
         );
         timePickerDialog.show();
-        return timeReturn;
     }
 
 
@@ -320,7 +430,6 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
     @Override
     public void onUsersApplied(List<Integer> usersId) {
         idUser = usersId;
-        showError(idUser.toString() + "asdsada");
     }
 
     @Override

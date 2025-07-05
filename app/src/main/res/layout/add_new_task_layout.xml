@@ -119,7 +119,7 @@
                 android:layout_height="wrap_content"
                 android:textSize="14dp"
                 android:textColor="@color/black"
-                android:text="Исполняющий* - "
+                android:text="Исполняющий - "
                 >
             </TextView>
             <Button
