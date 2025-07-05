@@ -27,7 +27,7 @@ import java.util.Objects;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-public class MainActivity extends AppCompatActivity implements FilterDialog.FilterListener {
+public class MainActivity extends AppCompatActivity {
 
     private AppBarConfiguration mAppBarConfiguration;
     public Retrofit retrofit;
@@ -65,6 +65,28 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
         NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
         NavigationUI.setupActionBarWithNavController(this, navController, mAppBarConfiguration);
         NavigationUI.setupWithNavController(navigationView, navController);
+        setupNavigationMenu(navigationView);
+    }
+    private void setupNavigationMenu(NavigationView navigationView) {
+        Menu menu = navigationView.getMenu();
+
+        // Получаем роль пользователя
+        SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
+        String userRole = prefs.getString("user_role", "user");
+
+        // Скрываем/показываем пункты в зависимости от роли
+        switch (userRole) {
+            case "admin":
+                // все
+                break;
+            case "manager":
+                // все
+                break;
+            default:
+                menu.findItem(R.id.nav_staff).setVisible(false);
+                menu.findItem(R.id.nav_home).setVisible(false);
+                break;
+        }
     }
     private void init_retrofit() {
         retrofit = new Retrofit.Builder()
@@ -82,11 +104,6 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
     }
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_filter) {
-            FilterDialog dialog = new FilterDialog(this, this);
-            dialog.show();
-            return true;
-        }
         if (item.getItemId() == R.id.exit) {
             finishAffinity();
             return true;
@@ -122,39 +139,7 @@ public class MainActivity extends AppCompatActivity implements FilterDialog.Filt
     }
 
 
-    @Override
-    public void onFiltersApplied(
-            boolean important,
-            boolean completed,
-            boolean expired,
-            boolean active,
-            boolean planned,
-            String selectedStaff,
-            String startDate,
-            String endDate
-    ) {
-        // Применяем фильтры
-        StringBuilder filters = new StringBuilder("Применены фильтры:\n");
-        if (important) filters.append("• Важные\n");
-        if (completed) filters.append("• Выполненные\n");
-        if (expired) filters.append("• Просроченные\n");
-        if (active) filters.append("• В работе\n");
-        if (planned) filters.append("• Запланированные\n");
-        filters.append("Сотрудник: ").append(selectedStaff).append("\n");
-        filters.append("Период: ").append(startDate).append(" - ").append(endDate);
 
-        Toast.makeText(this, filters.toString(), Toast.LENGTH_LONG).show();
-
-        // Здесь можно обновить список задач с учетом фильтров
-    }
-
-    @Override
-    public void onFiltersCleared() {
-        // Сброс фильтров
-        Toast.makeText(this, "Фильтры сброшены", Toast.LENGTH_SHORT).show();
-
-        // Здесь можно обновить список задач (показать все)
-    }
 
     @Override
     public boolean onSupportNavigateUp() {
