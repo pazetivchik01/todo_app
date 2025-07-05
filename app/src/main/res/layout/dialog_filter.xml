@@ -10,7 +10,9 @@
     app:cardBackgroundColor="#abffff"
     app:cardElevation="4dp"
     android:layout_gravity="center">
-
+    <ScrollView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
     <LinearLayout
         android:layout_width="300dp"
         android:layout_height="wrap_content"
@@ -119,4 +121,5 @@
             android:textColor="@color/white"
             android:text="Применить"/>
     </LinearLayout>
+    </ScrollView>
 </androidx.cardview.widget.CardView>
