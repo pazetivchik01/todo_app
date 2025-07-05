@@ -106,6 +106,8 @@ public class Auth_activity extends AppCompatActivity {
                     handleLoginSuccess(response.body(), isAutoLogin, loginResponse.getUser().getFirstName(), loginResponse.getUser().getLastName());
 
                 } else {
+                    if(response.code() == 400)
+                        handleLoginError(response, isAutoLogin);
                     handleLoginError(response, isAutoLogin);
                 }
             }
@@ -195,7 +197,7 @@ public class Auth_activity extends AppCompatActivity {
     }
     private void saveRole(String role) {
         SharedPreferences.Editor editor = getAuthPrefs().edit();
-        editor.putString("role", String.valueOf(role));
+        editor.putString("user_role", String.valueOf(role));
         editor.apply();
     }
 
