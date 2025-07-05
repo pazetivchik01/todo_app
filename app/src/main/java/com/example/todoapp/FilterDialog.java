@@ -18,12 +18,19 @@ import android.widget.Spinner;
 
 import androidx.annotation.NonNull;
 
+import com.example.todoapp.Models.User;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.jaredrummler.materialspinner.MaterialSpinner;
 
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 
 public class FilterDialog extends Dialog {
+    public void setUsers(List<User> users) {
+        this.users = users;
+    }
+
     public interface FilterListener {
         void onFiltersApplied(
                 boolean important,
@@ -31,7 +38,7 @@ public class FilterDialog extends Dialog {
                 boolean expired,
                 boolean active,
                 boolean planned,
-                String selectedStaff,
+                int selectedStaff,
                 String startDate,
                 String endDate
         );
@@ -42,6 +49,8 @@ public class FilterDialog extends Dialog {
     private CheckBox cbImportant, cbCompleted, cbExpired, cbActive, cbPlanned;
     private MaterialSpinner staffSpinner;
     private Button btnStartDate, btnEndDate;
+    private List<User> users = new ArrayList<>();
+    private List<Integer> userIds = new ArrayList<>();
 
     public FilterDialog(@NonNull Context context, FilterListener listener) {
         super(context);
@@ -72,13 +81,27 @@ public class FilterDialog extends Dialog {
             window.setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setGravity(Gravity.CENTER);
         }
+        List<String> staffList = new ArrayList<>();
+        userIds.clear();
+        staffList.add("Все"); // Добавляем опцию "Все"
+        userIds.add(-1); // ID для "Все"
 
-        // Инициализация Spinner
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+        for (User user : users) {
+            String fullName = user.getSurname() + " " + user.getFirstName();
+            if (user.getLastName() != null) {
+                fullName += " " + user.getLastName();
+            }
+            staffList.add(fullName);
+            userIds.add(user.getUserId()); // Сохраняем ID пользователя
+        }
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 getContext(),
-                R.array.staff_array, // тестовый массив
-                android.R.layout.simple_spinner_item
+                android.R.layout.simple_spinner_item,
+                staffList
         );
+
+
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         staffSpinner.setAdapter(adapter);
 
@@ -91,19 +114,24 @@ public class FilterDialog extends Dialog {
             resetAllFilters();
             if (listener != null) {
                 listener.onFiltersCleared();
+                dismiss();
             }
         });
 
         // Кнопка применения
         btnApply.setOnClickListener(v -> {
             if (listener != null) {
+                int selectedIndex = staffSpinner.getSelectedIndex();
+                int selectedStaffId = (selectedIndex >= 0 && selectedIndex < userIds.size())
+                        ? userIds.get(selectedIndex) : -1;
+
                 listener.onFiltersApplied(
                         cbImportant.isChecked(),
                         cbCompleted.isChecked(),
                         cbExpired.isChecked(),
                         cbActive.isChecked(),
                         cbPlanned.isChecked(),
-                        String.valueOf(staffSpinner.getText()),
+                        selectedStaffId, // Передаём ID вместо строки
                         btnStartDate.getText().toString(),
                         btnEndDate.getText().toString()
                 );
