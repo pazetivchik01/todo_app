@@ -1,12 +1,12 @@
 package com.example.todoapp;
 
 
+import com.example.todoapp.Models.RegisterDeviceTokenRequest;
 import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.LoginRequest;
 import com.example.todoapp.Models.LoginResponse;
 import com.example.todoapp.Models.Task;
-import com.example.todoapp.Models.TaskAssignmentRequest;
 import com.example.todoapp.Models.TaskRequest;
 import com.example.todoapp.Models.TaskResponse;
 import com.example.todoapp.Models.TaskType;
@@ -18,7 +18,6 @@ import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
-import retrofit2.http.Headers;
 import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
@@ -50,13 +49,12 @@ public interface ApiService {
     Call<TaskResponse> updateTask(@Body TaskRequest task);
     @DELETE("task/{id}")
     Call<Void> deleteTask(@Path("id") int taskId);
-//    api/task/confirmed/id
     @PATCH("task/confirmed/{taskId}") // изменение состояния задачи
     Call<String> confirmedTask(@Path("taskId") int taskId, @Body boolean flag);
 
     @PATCH("task/status/{taskId}") // сдача задачи
     Call<String> confirmTask(@Path("taskId") int taskId);
-    @POST("task_assignment")
-    Call<Void> assignTask(@Body TaskAssignmentRequest assignment);
+    @POST("DeviceToken/register")
+    Call<Void> registerDeviceToken(@Body RegisterDeviceTokenRequest request);
 
 }

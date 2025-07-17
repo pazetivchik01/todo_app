@@ -171,10 +171,13 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
     }
 
     @Override
-    public void onOptionsApplied(String surname, String firstName, String thirdName, String role, String login, String password, int userId) {
+    public void onOptionsApplied(String surname, String firstName,
+                                 String thirdName, String role,
+                                 String login, String password, int userId) {
         ApiService apiService = RetrofitClient.getApiService();
         if(isEditStaff) {
-            StaffRequest request = new StaffRequest(userId, surname, firstName, thirdName, role, login, password);
+            StaffRequest request = new StaffRequest(userId, surname,
+                    firstName, thirdName, role, login, password);
             Call<StaffResponse> call = apiService.updateUser(request);
             call.enqueue(new Callback<StaffResponse>() {
                 @Override

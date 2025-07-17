@@ -2,6 +2,8 @@ package com.example.todoapp;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.MenuItem;
@@ -13,6 +15,8 @@ import android.widget.Toast;
 import com.google.android.material.navigation.NavigationView;
 
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.navigation.NavController;
 import androidx.navigation.Navigation;
 import androidx.navigation.ui.AppBarConfiguration;
@@ -44,7 +48,8 @@ public class MainActivity extends AppCompatActivity {
         binding = ActivityMainBinding.inflate(getLayoutInflater());
 
         setContentView(binding.getRoot());
-
+        requestNotificationPermission();
+        handleNotificationIntent(getIntent());
         setSupportActionBar(binding.appBarMain.toolbar);
         String userName = getIntent().getStringExtra("user_name");
 
@@ -67,6 +72,18 @@ public class MainActivity extends AppCompatActivity {
         NavigationUI.setupWithNavController(navigationView, navController);
         setupNavigationMenu(navigationView);
     }
+
+    private void handleNotificationIntent(Intent intent) {
+        if (intent != null && intent.hasExtra("task_id")) {
+            String taskId = intent.getStringExtra("task_id");
+            Log.d("MainActivity", "Открыто из уведомления, task_id: " + taskId);
+
+
+            NavController navController = Navigation.findNavController(this, R.id.nav_host_fragment_content_main);
+            navController.navigate(R.id.nav_home);
+        }
+    }
+
     private void setupNavigationMenu(NavigationView navigationView) {
         Menu menu = navigationView.getMenu();
 
@@ -139,6 +156,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
 
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // API 33+
+            if (ContextCompat.checkSelfPermission(this,
+                    android.Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+
+                ActivityCompat.requestPermissions(this,
+                        new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+            }
+        }
+    }
 
 
     @Override

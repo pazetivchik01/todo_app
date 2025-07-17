@@ -167,29 +167,31 @@ public class MyTaskFragment extends Fragment {
                     btnStatus.setBackgroundColor(Color.rgb(255,255,0));
                     btnStatus.setTextColor(Color.BLACK);
                 }
-                else
+                else {
                     btnStatus.setText("В работе");
-                countPerson.setText(String.valueOf(task.getAssignments().size()));
+                    countPerson.setText(String.valueOf(task.getAssignments().size()));
 
-                if (tasks.indexOf(task) < tasks.size() - 1) {
-                    View divider = new View(getContext());
-                    divider.setLayoutParams(new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT,
-                            1
-                    ));
-                    divider.setBackgroundColor(Color.LTGRAY);
-                    cardsContainer.addView(divider);
-                }
-                taskView.setOnClickListener(new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-
-                        showBottomSheet(task.getTaskId() ,tvTitle.getText().toString(), task.getDescription(), task.isImportant(),
-                                tvStartDate.getText().toString(),
-                                tvEndDate.getText().toString(), task.getAssignments().size(),
-                                cardsContainer);
+                    if (tasks.indexOf(task) < tasks.size() - 1) {
+                        View divider = new View(getContext());
+                        divider.setLayoutParams(new LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                1
+                        ));
+                        divider.setBackgroundColor(Color.LTGRAY);
+                        cardsContainer.addView(divider);
                     }
-                });
+                    taskView.setOnClickListener(new View.OnClickListener() {
+                        @Override
+                        public void onClick(View v) {
+
+                            showBottomSheet(task.getTaskId(), tvTitle.getText().toString(),
+                                    task.getDescription(), task.isImportant(),
+                                    tvStartDate.getText().toString(),
+                                    tvEndDate.getText().toString(), task.getAssignments().size(),
+                                    cardsContainer);
+                        }
+                    });
+                }
                 cardsContainer.addView(taskView);
                 count++;
             }

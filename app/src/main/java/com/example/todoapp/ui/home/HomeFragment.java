@@ -103,7 +103,8 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                 if (response.isSuccessful() && response.body() != null) {
                     showTasks(response.body());
                 } else {
-                    showError(response.errorBody() != null ? response.errorBody().toString() : "Ошибка сервера");
+                    showError(response.errorBody() != null ?
+                            response.errorBody().toString() : "Ошибка сервера");
                 }
             }
 
@@ -311,7 +312,6 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     private void openTaskEditDialog(Task task, int taskId) {
         TaskDialog taskDialog = new TaskDialog(requireContext(), this);
         taskDialog.show();
-
         isEditTask = true;
         taskDialog.setTaskId(taskId);
         taskDialog.setCardTitle("Редактирование задачи");
@@ -469,23 +469,18 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         } catch (ParseException e) {
             return "Ошибка даты";
         }
-
         if (isCompleted)
             return "Выполнена";
-
         if (dueDate != null && currentDate.after(dueDate))
             return "Просрочена";
-
         if (startDate != null && dueDate != null &&
-                (currentDate.after(startDate) || currentDate.equals(startDate)) && currentDate.before(dueDate))
+                (currentDate.after(startDate) || currentDate.equals(startDate)) &&
+                currentDate.before(dueDate))
             return "В работе";
-
         if (startDate != null && currentDate.before(startDate))
             return "Запланирована";
-
         if(dueDate != null && dueDate.after(currentDate))
             return "В работе";
-
         return "Неизвестно";
     }
 
@@ -537,7 +532,6 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                 else
                     showError("Ошибка запроса при создании задачи" + response.errorBody());
             }
-
             @Override
             public void onFailure(Call<TaskResponse> call, Throwable t) {
                 showError(t.getMessage());
@@ -554,12 +548,10 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                            boolean isConfirmed, List<Task.TaskAssignments> assignments) {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
         SimpleDateFormat sdfTime = new SimpleDateFormat("HH:mm:ss", Locale.getDefault());
-
         String endDate = (end != null) ? sdf.format(end.getTime()) : null;
         String endTimeStr = (endTime != null) ? sdfTime.format(endTime.getTime()) : null;
         String startDate = (start != null) ? sdf.format(start.getTime()) : null;
         String completedAtStr = (completedAt != null) ? sdf.format(completedAt.getTime()) : null;
-
         TaskRequest taskRequest = new TaskRequest(taskId, taskTitle, taskDescription,
                 endDate, endTimeStr, startDate, important, taskType, status,
                 completedAtStr, isConfirmed, assignments);
@@ -569,14 +561,12 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onResponse(Call<TaskResponse> call, Response<TaskResponse> response) {
                 if(response.isSuccessful()){
-
                     showInfo("Задача успешно обновлена");
                     loadCreatedByUserTasks();
                 }
                 else
                     showError("Ошибка обнавления задачи (метод)");
             }
-
             @Override
             public void onFailure(Call<TaskResponse> call, Throwable t) {
 
