@@ -54,7 +54,7 @@ public interface ApiService {
 
     @PATCH("task/status/{taskId}") // сдача задачи
     Call<String> confirmTask(@Path("taskId") int taskId);
-    @POST("DeviceToken/register")
+    @POST("device/register")
     Call<Void> registerDeviceToken(@Body RegisterDeviceTokenRequest request);
 
 }
