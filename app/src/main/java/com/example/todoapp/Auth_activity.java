@@ -40,7 +40,7 @@ public class Auth_activity extends AppCompatActivity {
     CheckBox save_me;
     Button butLogin, butExit;
     Call<LoginResponse> call;
-    private boolean isAutoLoginAttempt = false; // Флаг автоматического входа
+    private boolean isAutoLoginAttempt = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -131,18 +131,11 @@ public class Auth_activity extends AppCompatActivity {
                                     String firstName, String lastName) {
         saveAuthData(response.getToken(), response.getUser().getUserId(),
                 response.getUser().getRole());
-
-        if (!isAutoLogin) {
-            Toast.makeText(Auth_activity.this,
-                    "Авторизация успешна",
-                    Toast.LENGTH_SHORT).show();
-        }
-
         if (isAutoLoginAttempt) {
             isAutoLoginAttempt = false;
         }
-        registerFcmToken();
-        startMainActivity(firstName, lastName);
+        registerFcmToken(firstName, lastName);
+
     }
 
     private void saveAuthData(String token, int userId, String role) {
@@ -188,7 +181,7 @@ public class Auth_activity extends AppCompatActivity {
             Toast.makeText(Auth_activity.this, "Ошибка сети: " + t.getMessage(), Toast.LENGTH_SHORT).show();
         }
     }
-    private void registerFcmToken() {
+    private void registerFcmToken(String firstName, String lastName) {
         FirebaseMessaging.getInstance().getToken()
                 .addOnCompleteListener(new OnCompleteListener<String>() {
                     @Override
@@ -197,43 +190,48 @@ public class Auth_activity extends AppCompatActivity {
                             Log.w("FCM", "Получение FCM токена не удалось", task.getException());
                             return;
                         }
-
-                        // Получаем новый FCM токен
                         String token = task.getResult();
+                        sendTokenToServer(token, firstName, lastName);
                         Log.d("FCM", "FCM Registration Token: " + token);
-
-                        // Отправляем токен на сервер
-                        sendTokenToServer(token);
                     }
                 });
     }
-    private void sendTokenToServer(String token) {
-        ApiService apiService = RetrofitClient.getApiService();
 
+    private void sendTokenToServer(String token, String firstName, String lastName) {
+        ApiService apiService = RetrofitClient.getApiService();
         RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
         request.deviceToken = token;
         String manufacturer = Build.MANUFACTURER;
         String model = Build.MODEL;
         String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
         request.deviceType = (model.startsWith(manufacturer) ? model : manufacturer + " " + model) + " " + androidId;
-
         Call<Void> call = apiService.registerDeviceToken(request);
         call.enqueue(new Callback<Void>() {
             @Override
             public void onResponse(Call<Void> call, Response<Void> response) {
                 if (response.isSuccessful()) {
-                    Log.d("FCM", "Токен устройства успешно зарегистрирован");
+                    Log.d("FCM", "Токен устройства успешно принят");
+                    startMainActivity(firstName, lastName);
+                    showError("Авторизация успешна");
                 } else {
-                    Log.e("FCM", "Ошибка регистрации токена: " + response.code());
+                    if (response.code() == 409) {
+                        Log.e("FCM", "Ошибка: данный FCM токен уже зарегистрирован");
+                        showError("Токен устройства уже зарегистрирован. Вход запрещён.");
+                        return;
+                    }
+                    if (response.code() == 500) {
+                        Log.e("FCM", "Ошибка сервера 500");
+                        showError("Ошибка сервера. Попробуйте позже.");
+                    }
                 }
             }
-
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
                 Log.e("FCM", "Ошибка сети при регистрации токена", t);
             }
         });
     }
+
 
     private void clearAutoLoginData() {
         saveLoginPass("", "", false);

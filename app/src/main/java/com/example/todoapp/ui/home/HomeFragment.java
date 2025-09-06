@@ -565,7 +565,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                     loadCreatedByUserTasks();
                 }
                 else
-                    showError("Ошибка обнавления задачи (метод)");
+                    showError("Ошибка обнавления задачи (метод)" + response.body());
             }
             @Override
             public void onFailure(Call<TaskResponse> call, Throwable t) {

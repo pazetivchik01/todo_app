@@ -56,5 +56,7 @@ public interface ApiService {
     Call<String> confirmTask(@Path("taskId") int taskId);
     @POST("device/register")
     Call<Void> registerDeviceToken(@Body RegisterDeviceTokenRequest request);
+    @PUT("device/delete-this-token")
+    Call<Void> deleteThisToken(@Body RegisterDeviceTokenRequest request);
 
 }

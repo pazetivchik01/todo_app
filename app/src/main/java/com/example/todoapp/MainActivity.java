@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 import android.view.MenuItem;
 import android.view.Menu;
@@ -12,8 +13,12 @@ import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import com.example.todoapp.Models.RegisterDeviceTokenRequest;
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
 import com.google.android.material.navigation.NavigationView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -25,9 +30,13 @@ import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.example.todoapp.databinding.ActivityMainBinding;
+import com.google.firebase.messaging.FirebaseMessaging;
 
 import java.util.Objects;
 
+import retrofit2.Call;
+import retrofit2.Callback;
+import retrofit2.Response;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -132,16 +141,49 @@ public class MainActivity extends AppCompatActivity {
                     .setPositiveButton("Да", (dialog, which) -> {
                         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
                         prefs.edit().clear().apply();
-                        RetrofitClient.setAuthToken(null);
-                        Intent intent = new Intent(MainActivity.this, Auth_activity.class);
-                        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
-                        startActivity(intent);
-                        finish();
+
+                        FirebaseMessaging.getInstance().getToken()
+                                .addOnCompleteListener(new OnCompleteListener<String>() {
+                                    @Override
+                                    public void onComplete(@NonNull Task<String> task) {
+                                        if (!task.isSuccessful()) {
+                                            Log.w("FCM", "Получение FCM токена не удалось", task.getException());
+                                            completeLogout(); // Пройти дальше даже при ошибке получения токена
+                                            return;
+                                        }
+                                        String token = task.getResult();
+                                        ApiService apiService = RetrofitClient.getApiService();
+                                        RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
+                                        request.deviceToken = token;
+                                        String manufacturer = Build.MANUFACTURER;
+                                        String model = Build.MODEL;
+                                        String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                                        request.deviceType = (model.startsWith(manufacturer) ? model : manufacturer + " " + model) + " " + androidId;
+                                        Call<Void> call = apiService.deleteThisToken(request);
+                                        call.enqueue(new Callback<Void>() {
+                                            @Override
+                                            public void onResponse(Call<Void> call, Response<Void> response) {
+                                                if (response.isSuccessful()) {
+                                                    completeLogout();
+                                                } else {
+                                                    showError("Ошибка при смене пользователя (токен)");
+                                                    completeLogout();
+                                                }
+                                            }
+                                            @Override
+                                            public void onFailure(Call<Void> call, Throwable t) {
+                                                showError("Ошибка при удалении токена (сеть)");
+                                                completeLogout();
+                                            }
+                                        });
+                                    }
+                                });
                     })
                     .setNegativeButton("Нет", null)
                     .show();
             return true;
         }
+
 
         return super.onOptionsItemSelected(item);
     }
@@ -155,6 +197,13 @@ public class MainActivity extends AppCompatActivity {
         return super.onPrepareOptionsMenu(menu);
     }
 
+    private void completeLogout() {
+        RetrofitClient.setAuthToken(null);
+        Intent intent = new Intent(MainActivity.this, Auth_activity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        finish();
+    }
 
     private void requestNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { // API 33+
@@ -213,4 +262,10 @@ public class MainActivity extends AppCompatActivity {
             userNameView.setText(userName);
         }
     }
+    private void showError(String message) {
+        runOnUiThread(() ->
+                Toast.makeText(MainActivity.this, message, Toast.LENGTH_SHORT).show()
+        );
+    }
+
 }
