@@ -1,5 +1,9 @@
 package com.example.todoapp.ui.StaffFragment;
 
+import static android.content.Context.MODE_PRIVATE;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -16,6 +20,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
+import com.example.todoapp.Auth_activity;
 import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.User;
@@ -97,8 +102,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
             @Override
             public void onFailure(Call<List<User>> call, Throwable t) {
-
                 showError("Сетевая ошибка: " + t.getMessage());
+                logoutAndShowAuth();
             }
         });
     }
@@ -176,8 +181,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                                  String login, String password, int userId) {
         ApiService apiService = RetrofitClient.getApiService();
         if(isEditStaff) {
-            StaffRequest request = new StaffRequest(userId, surname,
-                    firstName, thirdName, role, login, password);
+            StaffRequest request = new StaffRequest(userId, surname.trim(),
+                    firstName.trim(), thirdName.trim(), role, login.trim(), password.trim());
             Call<StaffResponse> call = apiService.updateUser(request);
             call.enqueue(new Callback<StaffResponse>() {
                 @Override
@@ -225,11 +230,12 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                     Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                             .setAction("Action", null)
                             .show();
+                    logoutAndShowAuth();
                 }
             });
         }
         else {
-            StaffRequest request = new StaffRequest(surname, firstName, thirdName, role, login, password);
+            StaffRequest request = new StaffRequest(surname.trim(), firstName.trim(), thirdName.trim(), role, login.trim(), password.trim());
             Call<StaffResponse> call = apiService.createUser(request);
             call.enqueue(new Callback<StaffResponse>() {
                 @Override
@@ -275,6 +281,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                     Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                             .setAction("Action", null)
                             .show();
+                    logoutAndShowAuth();
                 }
             });
         }
@@ -328,7 +335,17 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                 Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
                         .setAction("Action", null)
                         .show();
+                logoutAndShowAuth();
             }
         });
+    }
+    public void logoutAndShowAuth() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", MODE_PRIVATE);
+        prefs.edit().clear().apply();
+        RetrofitClient.setAuthToken(null);
+        Intent intent = new Intent(getContext(), Auth_activity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        getActivity().finish();
     }
 }

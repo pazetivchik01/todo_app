@@ -100,7 +100,7 @@ public class Auth_activity extends AppCompatActivity {
     }
 
     private void login(String login, String password, boolean isAutoLogin) {
-        LoginRequest loginRequest = new LoginRequest(login, password);
+        LoginRequest loginRequest = new LoginRequest(login.trim(), password.trim());
         ApiService apiService = RetrofitClient.getApiService();
         call = apiService.loginUser(loginRequest);
 
@@ -146,8 +146,8 @@ public class Auth_activity extends AppCompatActivity {
         // Сохранение данных для авто-входа только при ручном входе с флажком
         if (!isAutoLoginAttempt && save_me.isChecked()) {
             saveLoginPass(
-                    etlogin.getText().toString(),
-                    etpassword.getText().toString(),
+                    etlogin.getText().toString().trim(),
+                    etpassword.getText().toString().trim(),
                     true
             );
         }

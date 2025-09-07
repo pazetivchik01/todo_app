@@ -1,8 +1,12 @@
 package com.example.todoapp.ui.Task;
 
-import android.annotation.SuppressLint;
+import static android.content.Context.MODE_PRIVATE;
+
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
@@ -23,6 +27,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
+import com.example.todoapp.Auth_activity;
 import com.example.todoapp.MainActivity;
 import com.example.todoapp.Models.Task;
 import com.example.todoapp.R;
@@ -115,6 +120,7 @@ public class MyTaskFragment extends Fragment {
             @Override
             public void onFailure(Call<List<Task>> call, Throwable t) {
                 showError("Сетевая ошибка: " + t.getMessage());
+                logoutAndShowAuth();
             }
         });
     }
@@ -277,11 +283,21 @@ public class MyTaskFragment extends Fragment {
             @Override
             public void onFailure(Call<String> call, Throwable t) {
                 showError("Ошибка при сдаче задачи на проверку (сеть)");
+                logoutAndShowAuth();
             }
         });
     }
     private void showError(String message) {
         Log.d("FUNC", message);
         Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();
+    }
+    public void logoutAndShowAuth() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", MODE_PRIVATE);
+        prefs.edit().clear().apply();
+        RetrofitClient.setAuthToken(null);
+        Intent intent = new Intent(getContext(), Auth_activity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        getActivity().finish();
     }
 }

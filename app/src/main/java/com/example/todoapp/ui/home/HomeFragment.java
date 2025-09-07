@@ -1,5 +1,9 @@
 package com.example.todoapp.ui.home;
 
+import static android.content.Context.MODE_PRIVATE;
+
+import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.util.Log;
@@ -20,6 +24,7 @@ import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 
 import com.example.todoapp.ApiService;
+import com.example.todoapp.Auth_activity;
 import com.example.todoapp.ConfirmDialog;
 import com.example.todoapp.FilterDialog;
 import com.example.todoapp.Models.Task;
@@ -111,6 +116,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onFailure(Call<List<Task>> call, Throwable t) {
                 showError("Сетевая ошибка: " + t.getMessage());
+                logoutAndShowAuth();
             }
         });
     }
@@ -295,6 +301,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                         showConfirmDialog(task, users);
                     }
                     showError("Ошибка при загрузке пользователей (сеть)");
+                    logoutAndShowAuth();
                 }
             });
         }
@@ -414,6 +421,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                 @Override
                 public void onFailure(Call<List<User>> call, Throwable t) {
 
+                    logoutAndShowAuth();
                 }
             });
             return true;
@@ -535,6 +543,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onFailure(Call<TaskResponse> call, Throwable t) {
                 showError(t.getMessage());
+                logoutAndShowAuth();
             }
         });
     }
@@ -569,7 +578,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             }
             @Override
             public void onFailure(Call<TaskResponse> call, Throwable t) {
-
+                logoutAndShowAuth();
             }
         });
     }
@@ -593,6 +602,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onFailure(Call<Void> call, Throwable t) {
                 showError("Ошибка удаления задачи (сеть)");
+                logoutAndShowAuth();
             }
         });
     }
@@ -619,6 +629,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onFailure(Call<String> call, Throwable t) {
                 showError("Ошибка при завершении задача (сеть)");
+                logoutAndShowAuth();
             }
         });
     }
@@ -642,6 +653,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             @Override
             public void onFailure(Call<String> call, Throwable t) {
                 showError("Ошибка при возврате задача (сеть)");
+                logoutAndShowAuth();
             }
         });
     }
@@ -809,5 +821,14 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
 
         // Перезагружаем все задачи
         loadCreatedByUserTasks();
+    }
+    public void logoutAndShowAuth() {
+        SharedPreferences prefs = requireActivity().getSharedPreferences("auth", MODE_PRIVATE);
+        prefs.edit().clear().apply();
+        RetrofitClient.setAuthToken(null);
+        Intent intent = new Intent(getContext(), Auth_activity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(intent);
+        getActivity().finish();
     }
 }
