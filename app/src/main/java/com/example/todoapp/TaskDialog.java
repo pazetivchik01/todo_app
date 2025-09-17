@@ -225,6 +225,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                             .show();
                 }
             }
+
         });
         // Кнопка применения
         btnConfirm.setOnClickListener(v -> {

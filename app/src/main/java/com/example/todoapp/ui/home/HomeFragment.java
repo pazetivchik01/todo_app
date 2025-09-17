@@ -22,6 +22,7 @@ import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.todoapp.ApiService;
 import com.example.todoapp.Auth_activity;
@@ -87,6 +88,15 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             }
         });
         loadCreatedByUserTasks();
+        SwipeRefreshLayout swipeRefreshLayout = binding.refreshCicrle2;
+        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                loadCreatedByUserTasks();
+                swipeRefreshLayout.setRefreshing(false);
+            }
+
+        });
         return binding.getRoot();
     }
     @Override
@@ -96,31 +106,42 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         super.onCreateOptionsMenu(menu, inflater);
     }
     private void loadCreatedByUserTasks() {
-        if (cardsContainer != null) {
-            cardsContainer.removeAllViews();
-        }
-        ApiService apiService = RetrofitClient.getApiService();
-        Call<List<Task>> call = apiService.getCreatedByUserTasks();
-
-        call.enqueue(new Callback<List<Task>>() {
+        getActivity().runOnUiThread(new Runnable() {
             @Override
-            public void onResponse(Call<List<Task>> call, Response<List<Task>> response) {
-                if (response.isSuccessful() && response.body() != null) {
-                    showTasks(response.body());
-                } else {
-                    showError(response.errorBody() != null ?
-                            response.errorBody().toString() : "Ошибка сервера");
+            public void run() {
+                if (cardsContainer != null) {
+                    cardsContainer.removeAllViews();
                 }
-            }
+                ApiService apiService = RetrofitClient.getApiService();
+                Call<List<Task>> call = apiService.getCreatedByUserTasks();
 
-            @Override
-            public void onFailure(Call<List<Task>> call, Throwable t) {
-                showError("Сетевая ошибка: " + t.getMessage());
-                logoutAndShowAuth();
+                call.enqueue(new Callback<List<Task>>() {
+                    @Override
+                    public void onResponse(Call<List<Task>> call, Response<List<Task>> response) {
+                        if (response.isSuccessful() && response.body() != null) {
+                            showTasks(response.body());
+                        } else {
+                            showError(response.errorBody() != null ?
+                                    response.errorBody().toString() : "Ошибка сервера");
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<Task>> call, Throwable t) {
+                        showError("Сетевая ошибка: " + t.getMessage());
+                        logoutAndShowAuth();
+                    }
+                });
             }
         });
+
     }
     private void showTasks(List<Task> tasks) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+
+
         try {
             // Применяем фильтрацию
             List<Task> filteredTasks = filterTasks(tasks);
@@ -162,6 +183,8 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         } catch (Exception exception) {
             showError(exception.getMessage());
         }
+            }
+        });
     }
     private void showEmptyFilterState() {
         TextView emptyView = new TextView(getContext());
@@ -179,8 +202,14 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         });
     }
     private View createTaskCard(LayoutInflater inflater, Task task) {
+
+                
+            
         int taskId = task.getTaskId();
         View taskView = inflater.inflate(R.layout.card_layout, cardsContainer, false);
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
 
         // Находим элементы UI
         TextView tvTitle = taskView.findViewById(R.id.tv_title);
@@ -198,7 +227,8 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
 
         // Настраиваем обработчик клика
         setupTaskClickListener(taskView, task, taskId);
-
+            }
+        });
         return taskView;
     }
     private void populateBasicFields(Task task, TextView tvTitle, ImageView isImportant,

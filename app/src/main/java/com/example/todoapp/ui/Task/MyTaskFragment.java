@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.navigation.Navigation;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.util.Log;
 import android.view.Gravity;
@@ -57,10 +58,6 @@ public class MyTaskFragment extends Fragment {
     public int taskCount = 0;
 
 
-    public MyTaskFragment() {
-        // Required empty public constructor
-    }
-
     public static MyTaskFragment newInstance() {
         MyTaskFragment fragment = new MyTaskFragment();
         Bundle args = new Bundle();
@@ -71,6 +68,7 @@ public class MyTaskFragment extends Fragment {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
     }
 
     @Override
@@ -80,9 +78,19 @@ public class MyTaskFragment extends Fragment {
         cardsContainer = view.findViewById(R.id.cards_container);
         loadMyTasks();
 
+        SwipeRefreshLayout swipeRefreshLayout = view.findViewById(R.id.refreshCicrle);
+        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                loadMyTasks();
+                swipeRefreshLayout.setRefreshing(false);
+            }
+
+        });
 
         return view;
     }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -97,36 +105,53 @@ public class MyTaskFragment extends Fragment {
             }
         });
     }
-
     private void loadMyTasks() {
-        if(cardsContainer != null){
-            cardsContainer.removeAllViews();
-        }
-        ApiService apiService = RetrofitClient.getApiService();
-        Call<List<Task>> call = apiService.getAssignedTasks();
-
-        call.enqueue(new Callback<List<Task>>() {
+        getActivity().runOnUiThread(new Runnable() {
             @Override
-            public void onResponse(Call<List<Task>> call, Response<List<Task>> response) {
-
-
-                if (response.isSuccessful() && response.body() != null) {
-                    showTasks(response.body());
-                } else {
-                    showError(response.errorBody().toString());
+            public void run() {
+                if(cardsContainer != null){
+                    cardsContainer.removeAllViews();
                 }
-            }
+                ApiService apiService = RetrofitClient.getApiService();
+                Call<List<Task>> call = apiService.getAssignedTasks();
 
-            @Override
-            public void onFailure(Call<List<Task>> call, Throwable t) {
-                showError("Сетевая ошибка: " + t.getMessage());
-                logoutAndShowAuth();
+                call.enqueue(new Callback<List<Task>>() {
+                    @Override
+                    public void onResponse(Call<List<Task>> call, Response<List<Task>> response) {
+
+
+                        if (response.isSuccessful() && response.body() != null) {
+                            showTasks(response.body());
+                        } else {
+                            showError(response.errorBody().toString());
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Call<List<Task>> call, Throwable t) {
+                        showError("Сетевая ошибка: " + t.getMessage());
+                        logoutAndShowAuth();
+                    }
+                });
             }
         });
+
+
+    }
+
+
+    public MyTaskFragment() {
+        // Required empty public constructor
     }
 
 
     private void showTasks(List<Task> tasks) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+
+
+
         try {
             LayoutInflater inflater = LayoutInflater.from(getContext());
             int count = 0;
@@ -217,11 +242,14 @@ public class MyTaskFragment extends Fragment {
             showError(exception.getMessage());
         }
 
+            }
+        });
     }
     private void showBottomSheet(int taskId, String title, String description, boolean isImportnant,
                                  String startDate, String endDate,
             int personCount
             ,View cardView) {
+
         BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(requireContext());
         View bottomSheetView = getLayoutInflater().inflate(R.layout.bottom_sheet_layout, null);
         bottomSheetDialog.setContentView(bottomSheetView);

@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory;
 import java.util.concurrent.TimeUnit;
 
 public class RetrofitClient {
-    public static final String BASE_URL = "http://192.168.1.6:5131/api/";
+    public static final String BASE_URL = "http://192.168.1.4:5131/api/";
     private static Retrofit retrofit = null;
     private static String authToken = null;
 

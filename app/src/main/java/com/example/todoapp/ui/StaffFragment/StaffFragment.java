@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 
 import androidx.fragment.app.Fragment;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.util.Log;
 import android.view.Gravity;
@@ -78,10 +79,24 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
             }
         });
         loadUsers();
+        SwipeRefreshLayout swipeRefreshLayout = view.findViewById(R.id.refreshCicrleStaff);
+        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                loadUsers();
+                swipeRefreshLayout.setRefreshing(false);
+            }
+
+        });
         return view;
     }
 
     private void loadUsers() {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+
+
         if(container != null)
             container.removeAllViews();
         ApiService apiService = RetrofitClient.getApiService();
@@ -106,8 +121,15 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                 logoutAndShowAuth();
             }
         });
+            }
+        });
     }
     private void showUsers(List<User> users) {
+        getActivity().runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+
+
         LayoutInflater inflater = LayoutInflater.from(getContext());
 
         for (User user : users) {
@@ -170,6 +192,8 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
             emptyView.setGravity(Gravity.CENTER);
             container.addView(emptyView);
         }
+            }
+        });
     }
     private void showError(String message) {
         Toast.makeText(getContext(), message, Toast.LENGTH_LONG).show();

@@ -96,6 +96,7 @@ public class ConfirmDialog extends Dialog {
             if(listener != null){
                 listener.onReturn(taskId);
             }
+            dismiss();
         });
 
         // Кнопка подтверждения
