@@ -1,9 +1,11 @@
 package com.example.todoapp;
 
+import static android.content.Context.MODE_PRIVATE;
 import static com.example.todoapp.ui.StaffFragment.StaffFragment.isEditStaff;
 
 import android.app.Dialog;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
@@ -76,15 +78,25 @@ public class StaffDialog extends Dialog {
             window.setLayout(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setGravity(Gravity.CENTER);
         }
-
-        // Инициализация Spinner
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                getContext(),
-                R.array.role_array, // тестовый массив
-                android.R.layout.simple_spinner_item
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        roleSpinner.setAdapter(adapter);
+        SharedPreferences sp = getContext().getSharedPreferences("auth", MODE_PRIVATE);
+        if (sp.getString("user_role", "worker").equals("admin")){
+            ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                    getContext(),
+                    R.array.role_array_admin, // тестовый массив
+                    android.R.layout.simple_spinner_item
+            );
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            roleSpinner.setAdapter(adapter);
+        }
+        else{
+            ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                    getContext(),
+                    R.array.role_array_manager, // тестовый массив
+                    android.R.layout.simple_spinner_item
+            );
+            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+            roleSpinner.setAdapter(adapter);
+        }
 
         // Кнопка сброса
         btnCancel.setOnClickListener(v -> {
