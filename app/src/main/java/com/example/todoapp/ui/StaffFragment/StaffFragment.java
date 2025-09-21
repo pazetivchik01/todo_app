@@ -268,10 +268,12 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                         StaffResponse staffResponse = response.body();
                         if (staffResponse != null && response.code() == 201) {
 
-                            Toast.makeText(requireContext(), "Сотрудник " +
-                                    staffResponse.getSurname() + " " +
-                                    staffResponse.getFirstName() +
-                                    " создан", Toast.LENGTH_SHORT).show();
+                            Snackbar.make(getView(), "Пользователь " +
+                                                    staffResponse.getSurname() + " " +
+                                                    staffResponse.getFirstName() + " успешно добавлен",
+                                            Snackbar.LENGTH_LONG)
+                                    .setAction("Action", null)
+                                    .show();
                             loadUsers();
                         } else {
                             Toast.makeText(requireContext(),
