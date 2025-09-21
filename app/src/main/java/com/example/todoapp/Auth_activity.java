@@ -134,10 +134,44 @@ public class Auth_activity extends AppCompatActivity {
         if (isAutoLoginAttempt) {
             isAutoLoginAttempt = false;
         }
+        deleteThisFCMToken();
         registerFcmToken(firstName, lastName);
 
     }
-
+    private void deleteThisFCMToken(){
+        FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(new OnCompleteListener<String>() {
+                    @Override
+                    public void onComplete(@NonNull Task<String> task) {
+                        if (!task.isSuccessful()) {
+                            Log.w("FCM", "Получение FCM токена не удалось", task.getException());
+                            return;
+                        }
+                        String token = task.getResult();
+                        ApiService apiService = RetrofitClient.getApiService();
+                        RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
+                        request.deviceToken = token;
+                        String manufacturer = Build.MANUFACTURER;
+                        String model = Build.MODEL;
+                        String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                        request.deviceType = (model.startsWith(manufacturer) ? model : manufacturer + " " + model) + " " + androidId;
+                        Call<Void> call = apiService.deleteThisToken(request);
+                        call.enqueue(new Callback<Void>() {
+                            @Override
+                            public void onResponse(Call<Void> call, Response<Void> response) {
+                                if (response.isSuccessful()) {
+                                } else {
+                                    showError("Ошибка при входе (FCM токен)");
+                                }
+                            }
+                            @Override
+                            public void onFailure(Call<Void> call, Throwable t) {
+                                showError("Ошибка при удалении токена (сеть)");
+                            }
+                        });
+                    }
+                });
+    }
     private void saveAuthData(String token, int userId, String role) {
         saveAuthToken(token);
         saveId(userId);

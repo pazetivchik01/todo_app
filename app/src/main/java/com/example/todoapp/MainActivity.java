@@ -141,43 +141,7 @@ public class MainActivity extends AppCompatActivity {
                     .setPositiveButton("Да", (dialog, which) -> {
                         SharedPreferences prefs = getSharedPreferences("auth", MODE_PRIVATE);
                         prefs.edit().clear().apply();
-
-                        FirebaseMessaging.getInstance().getToken()
-                                .addOnCompleteListener(new OnCompleteListener<String>() {
-                                    @Override
-                                    public void onComplete(@NonNull Task<String> task) {
-                                        if (!task.isSuccessful()) {
-                                            Log.w("FCM", "Получение FCM токена не удалось", task.getException());
-                                            completeLogout(); // Пройти дальше даже при ошибке получения токена
-                                            return;
-                                        }
-                                        String token = task.getResult();
-                                        ApiService apiService = RetrofitClient.getApiService();
-                                        RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
-                                        request.deviceToken = token;
-                                        String manufacturer = Build.MANUFACTURER;
-                                        String model = Build.MODEL;
-                                        String androidId = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                                        request.deviceType = (model.startsWith(manufacturer) ? model : manufacturer + " " + model) + " " + androidId;
-                                        Call<Void> call = apiService.deleteThisToken(request);
-                                        call.enqueue(new Callback<Void>() {
-                                            @Override
-                                            public void onResponse(Call<Void> call, Response<Void> response) {
-                                                if (response.isSuccessful()) {
-                                                    completeLogout();
-                                                } else {
-                                                    showError("Ошибка при смене пользователя (токен)");
-                                                    completeLogout();
-                                                }
-                                            }
-                                            @Override
-                                            public void onFailure(Call<Void> call, Throwable t) {
-                                                showError("Ошибка при удалении токена (сеть)");
-                                                completeLogout();
-                                            }
-                                        });
-                                    }
-                                });
+                        completeLogout();
                     })
                     .setNegativeButton("Нет", null)
                     .show();
