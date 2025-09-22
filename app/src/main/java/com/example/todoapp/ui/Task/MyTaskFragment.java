@@ -41,10 +41,13 @@ import com.google.android.material.snackbar.Snackbar;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 
 import retrofit2.Call;
 import retrofit2.Callback;
@@ -149,9 +152,6 @@ public class MyTaskFragment extends Fragment {
         getActivity().runOnUiThread(new Runnable() {
             @Override
             public void run() {
-
-
-
         try {
             LayoutInflater inflater = LayoutInflater.from(getContext());
             int count = 0;
@@ -192,13 +192,16 @@ public class MyTaskFragment extends Fragment {
                 } catch (ParseException exception) {
                     showError("Ошибка преобразования даты " + exception.getMessage());
                 }
+                if(Objects.requireNonNull(sdfInput.parse(task.getDueDate())).before(java.sql.Date.valueOf(String.valueOf(LocalDate.now())))){
+                    continue;
+                }
 
-                if(task.isConfirmed() && !task.isStatus()) {
+                if(task.isConfirmed() && !task.isStatus() ) {
                     btnStatus.setText("На проверке");
                     btnStatus.setBackgroundColor(Color.rgb(255,255,0));
                     btnStatus.setTextColor(Color.BLACK);
                 }
-                else {
+                if(!task.isStatus()){
                     btnStatus.setText("В работе");
                     countPerson.setText(String.valueOf(task.getAssignments().size()));
 

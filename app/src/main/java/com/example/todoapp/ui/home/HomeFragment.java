@@ -294,7 +294,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     private void setupRegularStatusButton(Task task, Button btnStatus, boolean isCompleted) {
         String status = getTaskStatus(task.getStartDate(), task.getDueDate(), isCompleted);
 
-        if (status.equals("Выполнена")) {
+        if (status.equals("Выполнено")) {
             btnStatus.setBackgroundColor(Color.rgb(69, 216, 191));
         }
 
@@ -508,9 +508,9 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             return "Ошибка даты";
         }
         if (isCompleted)
-            return "Выполнена";
+            return "Выполнено";
         if (dueDate != null && currentDate.after(dueDate))
-            return "Просрочена";
+            return "Просрочено";
         if (startDate != null && dueDate != null &&
                 (currentDate.after(startDate) || currentDate.equals(startDate)) &&
                 currentDate.before(dueDate))
