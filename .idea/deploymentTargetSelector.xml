@@ -15,7 +15,7 @@
       </SelectionState>
       <SelectionState runConfigName="ToDoApp">
         <option name="selectionMode" value="DROPDOWN" />
-        <DropdownSelection timestamp="2025-09-04T16:59:40.048004345Z">
+        <DropdownSelection timestamp="2025-10-05T15:53:06.994216419Z">
           <Target type="DEFAULT_BOOT">
             <handle>
               <DeviceId pluginId="PhysicalDevice" identifier="serial=db66233" />

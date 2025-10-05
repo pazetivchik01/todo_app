@@ -126,6 +126,7 @@ public class MyTaskFragment extends Fragment {
                         if (response.isSuccessful() && response.body() != null) {
                             showTasks(response.body());
                         } else {
+                            showCustomState("Ошибка при загрузке данных");
                             showError(response.errorBody().toString());
                         }
                     }
@@ -152,101 +153,101 @@ public class MyTaskFragment extends Fragment {
         getActivity().runOnUiThread(new Runnable() {
             @Override
             public void run() {
-        try {
-            LayoutInflater inflater = LayoutInflater.from(getContext());
-            int count = 0;
-            for (Task task : tasks) {
-
-                View taskView = inflater.inflate(R.layout.card_layout, cardsContainer, false);
-                TextView tvTitle = taskView.findViewById(R.id.tv_title);
-                ImageView isImportant = taskView.findViewById(R.id.is_important);
-                TextView tvStartDate = taskView.findViewById(R.id.tv_date_start);
-                TextView tvEndDate = taskView.findViewById(R.id.tv_date_end);
-                Button btnStatus = taskView.findViewById(R.id.statusBut);
-                TextView countPerson = taskView.findViewById(R.id.count_person);
-
-                tvTitle.setText(task.getTitle());
-                if (task.isImportant())
-                    isImportant.setVisibility(View.VISIBLE);
-
-                SimpleDateFormat sdfInput = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
-                SimpleDateFormat sdfOutput = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
                 try {
-                    String startDateStr = task.getStartDate();
-                    String dueDateStr = task.getDueDate();
+                    LayoutInflater inflater = LayoutInflater.from(getContext());
+                    int count = 0;
+                    for (Task task : tasks) {
 
-                    Date date;
-                    if (startDateStr != null && !startDateStr.isEmpty()) {
-                        date = sdfInput.parse(startDateStr);
-                    } else {
-                        date = new Date(); // сегодняшняя дата
-                    }
-                    tvStartDate.setText(sdfOutput.format(date));
+                        View taskView = inflater.inflate(R.layout.card_layout, cardsContainer, false);
+                        TextView tvTitle = taskView.findViewById(R.id.tv_title);
+                        ImageView isImportant = taskView.findViewById(R.id.is_important);
+                        TextView tvStartDate = taskView.findViewById(R.id.tv_date_start);
+                        TextView tvEndDate = taskView.findViewById(R.id.tv_date_end);
+                        Button btnStatus = taskView.findViewById(R.id.statusBut);
+                        TextView countPerson = taskView.findViewById(R.id.count_person);
 
-                    if (dueDateStr != null && !dueDateStr.isEmpty()) {
-                        date = sdfInput.parse(dueDateStr);
-                        tvEndDate.setText(sdfOutput.format(date));
-                    } else {
-                        tvEndDate.setText("нет");
-                    }
-                } catch (ParseException exception) {
-                    showError("Ошибка преобразования даты " + exception.getMessage());
-                }
-                if(Objects.requireNonNull(sdfInput.parse(task.getDueDate())).before(java.sql.Date.valueOf(String.valueOf(LocalDate.now())))){
-                    continue;
-                }
+                        tvTitle.setText(task.getTitle());
+                        if (task.isImportant())
+                            isImportant.setVisibility(View.VISIBLE);
 
-                if(task.isConfirmed() && !task.isStatus() ) {
-                    btnStatus.setText("На проверке");
-                    btnStatus.setBackgroundColor(Color.rgb(255,255,0));
-                    btnStatus.setTextColor(Color.BLACK);
-                }
-                if(!task.isStatus()){
-                    btnStatus.setText("В работе");
-                    countPerson.setText(String.valueOf(task.getAssignments().size()));
+                        SimpleDateFormat sdfInput = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.getDefault());
+                        SimpleDateFormat sdfOutput = new SimpleDateFormat("dd.MM.yyyy", Locale.getDefault());
+                        try {
+                            String startDateStr = task.getStartDate();
+                            String dueDateStr = task.getDueDate();
 
-                    if (tasks.indexOf(task) < tasks.size() - 1) {
-                        View divider = new View(getContext());
-                        divider.setLayoutParams(new LinearLayout.LayoutParams(
-                                ViewGroup.LayoutParams.MATCH_PARENT,
-                                1
-                        ));
-                        divider.setBackgroundColor(Color.LTGRAY);
-                        cardsContainer.addView(divider);
-                    }
-                    taskView.setOnClickListener(new View.OnClickListener() {
-                        @Override
-                        public void onClick(View v) {
+                            Date date;
+                            if (startDateStr != null && !startDateStr.isEmpty()) {
+                                date = sdfInput.parse(startDateStr);
+                            } else {
+                                date = new Date(); // сегодняшняя дата
+                            }
+                            tvStartDate.setText(sdfOutput.format(date));
 
-                            showBottomSheet(task.getTaskId(), tvTitle.getText().toString(),
-                                    task.getDescription(), task.isImportant(),
-                                    tvStartDate.getText().toString(),
-                                    tvEndDate.getText().toString(), task.getAssignments().size(),
-                                    cardsContainer);
+                            if (dueDateStr != null && !dueDateStr.isEmpty()) {
+                                date = sdfInput.parse(dueDateStr);
+                                tvEndDate.setText(sdfOutput.format(date));
+                            } else {
+                                tvEndDate.setText("нет");
+                            }
+                        } catch (ParseException exception) {
+                            showError("Ошибка преобразования даты " + exception.getMessage());
                         }
-                    });
+                        if (Objects.requireNonNull(sdfInput.parse(task.getDueDate())).before(java.sql.Date.valueOf(String.valueOf(LocalDate.now())))) {
+                            continue;
+                        }
+
+                        if (task.isConfirmed() && !task.isStatus()) {
+                            btnStatus.setText("На проверке");
+                            btnStatus.setBackgroundColor(Color.rgb(255, 255, 0));
+                            btnStatus.setTextColor(Color.BLACK);
+                        }
+                        if (!task.isStatus()) {
+                            btnStatus.setText("В работе");
+                            countPerson.setText(String.valueOf(task.getAssignments().size()));
+
+                            if (tasks.indexOf(task) < tasks.size() - 1) {
+                                View divider = new View(getContext());
+                                divider.setLayoutParams(new LinearLayout.LayoutParams(
+                                        ViewGroup.LayoutParams.MATCH_PARENT,
+                                        1
+                                ));
+                                divider.setBackgroundColor(Color.LTGRAY);
+                                cardsContainer.addView(divider);
+                            }
+                            taskView.setOnClickListener(new View.OnClickListener() {
+                                @Override
+                                public void onClick(View v) {
+
+                                    showBottomSheet(task.getTaskId(), tvTitle.getText().toString(),
+                                            task.getDescription(), task.isImportant(),
+                                            tvStartDate.getText().toString(),
+                                            tvEndDate.getText().toString(), task.getAssignments().size(),
+                                            cardsContainer);
+                                }
+                            });
+                        }
+                        cardsContainer.addView(taskView);
+                        count++;
+                    }
+                    taskCount = count;
+                    onViewCreated(getView(), getArguments());
+
+
+                    if (taskCount == 0) {
+                        showCustomState("Нет данных для отображения");
+                    }
+                } catch (Exception exception) {
+                    showError(exception.getMessage());
                 }
-                cardsContainer.addView(taskView);
-                count++;
-            }
-            taskCount = count;
-            onViewCreated(getView(), getArguments());
-
-
-
-            if (tasks.isEmpty()) {
-                TextView emptyView = new TextView(getContext());
-                emptyView.setText("Нет данных для отображения");
-                emptyView.setGravity(Gravity.CENTER);
-                cardsContainer.addView(emptyView);
-            }
-        }
-        catch (Exception exception){
-            showError(exception.getMessage());
-        }
-
             }
         });
+    }
+    private void showCustomState(String name) {
+        TextView emptyView = new TextView(getContext());
+        emptyView.setText(name);
+        emptyView.setGravity(Gravity.CENTER);
+        cardsContainer.addView(emptyView);
     }
     private void showBottomSheet(int taskId, String title, String description, boolean isImportnant,
                                  String startDate, String endDate,
