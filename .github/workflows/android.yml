@@ -25,7 +25,7 @@ jobs:
           
   instrumentation-test:
     name: Perform Instrumentation Testing
-    runs-on: macos-latest # MacOS runs faster
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout the code
         uses: actions/checkout@v5
