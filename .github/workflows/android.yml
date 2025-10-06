@@ -32,8 +32,10 @@ jobs:
 
     # Gradle v8.0.0 requires java JDK v17
       - name: Set up Java JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
         with:
+          distribution: 'zulu'
           java-version: '17'
 
       - name: Run espresso tests
