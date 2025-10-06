@@ -134,8 +134,9 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
     }
 
     public void setSelectUser(List<Integer> usersId){
-        if(userDialog != null)
-        userDialog.selectedUser = usersId;
+        if(userDialog != null){
+            userDialog.selectedUser = usersId;
+        }
     }
 
     public void setTaskType(int taskType){
@@ -235,16 +236,21 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                     taskTypeSpinner.getSelectedIndex() == -1 ||
                     dateEnd == null) ||
                     ((dateEnd != null && dateStart != null) && dateEnd.before(dateStart))) {
-                    if(etTaskTitle.getText().toString().isEmpty())
+                    if(etTaskTitle.getText().toString().isEmpty()){
                         etTaskTitle.setError("Обязательное поле!");
-                    if(etTaskDescription.getText().toString().isEmpty())
+                    }
+                    if(etTaskDescription.getText().toString().isEmpty()){
                         etTaskDescription.setError("Обязательное поле!");
-                    if(taskTypeSpinner.getSelectedIndex() == -1)
+                    }
+                    if(taskTypeSpinner.getSelectedIndex() == -1){
                         beforeTaskType.setTextColor(Color.rgb(255,0,0));
-                    if((dateEnd != null && dateStart != null) && dateEnd.before(dateStart))
+                    }
+                    if((dateEnd != null && dateStart != null) && dateEnd.before(dateStart)){
                         showError("Дата сдачи раньше чем дата начала!");
-                    if(dateEnd == null)
+                    }
+                    if(dateEnd == null){
                         showError("Дата сдачи не выбранна");
+                    }
                     return;
 
             }
@@ -406,10 +412,12 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                             adapter.add(taskType.getTypeName());
                             idTaskType.add(taskType.getTypeId());
                         }
-                        if(!isEditTask)
+                        if(!isEditTask){
                             taskTypeSpinner.setSelectedIndex(0);
-                        else
+                        }
+                        else{
                             setTaskType(taskType);
+                        }
                     } else {
                         showError("Ошибка при получении типов задач (метод)");
                         dismiss();
