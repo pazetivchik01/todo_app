@@ -41,6 +41,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2 # 3rd party tool
         with:
           api-level: 26
+          wait-for-boot: true
           script: ./gradlew connectedCheck
 
       - name: Upload Instrumentation Test report
