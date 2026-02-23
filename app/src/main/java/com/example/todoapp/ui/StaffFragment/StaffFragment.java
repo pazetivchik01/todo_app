@@ -99,7 +99,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
         if(container != null)
             container.removeAllViews();
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<List<User>> call = apiService.getAllUsers();
 
         call.enqueue(new Callback<List<User>>() {
@@ -203,7 +203,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
     public void onOptionsApplied(String surname, String firstName,
                                  String thirdName, String role,
                                  String login, String password, int userId) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         if(isEditStaff) {
             StaffRequest request = new StaffRequest(userId, surname.trim(),
                     firstName.trim(), thirdName.trim(), role, login.trim(), password.trim());
@@ -314,7 +314,7 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
    }
     @Override
     public void onSoftDelete(int id) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         StaffRequest request = new StaffRequest(id);
         Call<StaffResponse> call = apiService.softDeleteUser(request);
         call.enqueue(new Callback<StaffResponse>() {

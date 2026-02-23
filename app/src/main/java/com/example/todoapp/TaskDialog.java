@@ -397,7 +397,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
 
     private void initTaskOfTypeSpinner(ArrayAdapter<CharSequence> adapter) {
         try {
-            ApiService apiService = RetrofitClient.getApiService();
+            ApiService apiService = RetrofitClient.getApiService(getContext());
             Call<List<TaskType>> call = apiService.getTaskTypes();
 
             call.enqueue(new Callback<List<TaskType>>() {

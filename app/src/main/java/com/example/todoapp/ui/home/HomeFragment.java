@@ -112,7 +112,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                 if (cardsContainer != null) {
                     cardsContainer.removeAllViews();
                 }
-                ApiService apiService = RetrofitClient.getApiService();
+                ApiService apiService = RetrofitClient.getApiService(getContext());
                 Call<List<Task>> call = apiService.getCreatedByUserTasks();
 
                 call.enqueue(new Callback<List<Task>>() {
@@ -273,12 +273,13 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     private void setupStatusButton(Task task, Button btnStatus) {
         boolean isCompleted = task.isConfirmed();
 
-        if (task.isConfirmed() && !task.isStatus()) {
-            // Задача требует подтверждения
-            setupConfirmationButton(task, btnStatus);
-        } else {
-            // Обычная задача
-            setupRegularStatusButton(task, btnStatus, isCompleted);
+        if (task.isConfirmed() ) {
+
+            if (task.isStatus()) {
+                setupRegularStatusButton(task, btnStatus, isCompleted);
+            } else {
+                setupConfirmationButton(task, btnStatus);
+            }
         }
     }
     private void setupConfirmationButton(Task task, Button btnStatus) {
@@ -302,7 +303,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     }
     private void loadUsersAndShowConfirmDialog(Task task) {
         List<User> users = new ArrayList<>();
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
 
         int totalRequests = task.getAssignments().size();
         int[] completedRequests = {0};
@@ -434,7 +435,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_filter) {
-            ApiService apiService = RetrofitClient.getApiService();
+            ApiService apiService = RetrofitClient.getApiService(getContext());
             Call<List<User>> call = apiService.getAllUsers();
 
             call.enqueue(new Callback<List<User>>() {
@@ -513,7 +514,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             return "Просрочено";
         if (startDate != null && dueDate != null &&
                 (currentDate.after(startDate) || currentDate.equals(startDate)) &&
-                currentDate.before(dueDate))
+                currentDate.before(dueDate) || currentDate.equals(dueDate))
             return "В работе";
         if (startDate != null && currentDate.before(startDate))
             return "Запланирована";
@@ -550,7 +551,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
                              int taskType, boolean important,
                              Calendar start, Calendar end,
                              Calendar endTime, List<Task.TaskAssignments> assignments) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         String startDate = formatCalendarDate(start);
         String endDate = formatCalendarDate(end);
         String endTimeStr = formatCalendarTime(endTime);
@@ -594,7 +595,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         TaskRequest taskRequest = new TaskRequest(taskId, taskTitle, taskDescription,
                 endDate, endTimeStr, startDate, important, taskType, status,
                 completedAtStr, isConfirmed, assignments);
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<TaskResponse> call = apiService.updateTask(taskRequest);
         call.enqueue(new Callback<TaskResponse>() {
             @Override
@@ -615,7 +616,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
 
     @Override
     public void onDeleteTask(int taskId) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<Void> call = apiService.deleteTask(taskId);
         call.enqueue(new Callback<Void>() {
             @Override
@@ -642,7 +643,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
 
     @Override
     public void onConfirmApplied(int taskId) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<String> call = apiService.confirmTask(taskId);
         call.enqueue(new Callback<String>() {
             @Override
@@ -666,7 +667,7 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
 
     @Override
     public void onReturn(int taskId) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<String> call = apiService.confirmedTask(taskId, false);
         call.enqueue(new Callback<String>() {
             @Override
