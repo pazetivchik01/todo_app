@@ -273,10 +273,8 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     private void setupStatusButton(Task task, Button btnStatus) {
         boolean isCompleted = task.isConfirmed();
         if (task.isConfirmed() && !task.isStatus()) {
-            // Задача ожидает подтверждения (жёлтая кнопка)
             setupConfirmationButton(task, btnStatus);
         } else {
-            // Для всех остальных задач показываем обычный статус
             setupRegularStatusButton(task, btnStatus, isCompleted);
         }
     }
