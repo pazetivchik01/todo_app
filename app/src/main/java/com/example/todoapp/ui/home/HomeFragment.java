@@ -272,14 +272,12 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     }
     private void setupStatusButton(Task task, Button btnStatus) {
         boolean isCompleted = task.isConfirmed();
-
-        if (task.isConfirmed() ) {
-
-            if (task.isStatus()) {
-                setupRegularStatusButton(task, btnStatus, isCompleted);
-            } else {
-                setupConfirmationButton(task, btnStatus);
-            }
+        if (task.isConfirmed() && !task.isStatus()) {
+            // Задача ожидает подтверждения (жёлтая кнопка)
+            setupConfirmationButton(task, btnStatus);
+        } else {
+            // Для всех остальных задач показываем обычный статус
+            setupRegularStatusButton(task, btnStatus, isCompleted);
         }
     }
     private void setupConfirmationButton(Task task, Button btnStatus) {
@@ -294,7 +292,6 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
     }
     private void setupRegularStatusButton(Task task, Button btnStatus, boolean isCompleted) {
         String status = getTaskStatus(task.getStartDate(), task.getDueDate(), isCompleted);
-
         if (status.equals("Выполнено")) {
             btnStatus.setBackgroundColor(Color.rgb(69, 216, 191));
         }
@@ -511,15 +508,14 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
         if (isCompleted)
             return "Выполнено";
         if (dueDate != null && currentDate.after(dueDate))
-            return "Просрочено";
-        if (startDate != null && dueDate != null &&
+            return "Просрочена";
+        if ((startDate != null && dueDate != null) &&
                 (currentDate.after(startDate) || currentDate.equals(startDate)) &&
                 currentDate.before(dueDate) || currentDate.equals(dueDate))
             return "В работе";
         if (startDate != null && currentDate.before(startDate))
             return "Запланирована";
-        if(dueDate != null && dueDate.after(currentDate))
-            return "В работе";
+
         return "Неизвестно";
     }
 

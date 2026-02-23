@@ -8,6 +8,7 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.os.Build;
 import android.os.Bundle;
 
 import androidx.annotation.NonNull;
@@ -285,8 +286,8 @@ public class MyTaskFragment extends Fragment {
                             @Override
                             public void onClick(DialogInterface dialog, int which) {
                                 sendTaskToReview(taskId);
-                                loadMyTasks();
                                 bottomSheetDialog.dismiss();
+                                loadMyTasks();
                             }
                         })
                         .setNegativeButton("Нет", null);

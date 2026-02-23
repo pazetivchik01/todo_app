@@ -86,7 +86,7 @@
             android:layout_height="wrap_content"
             android:id="@+id/statusBut"
             android:backgroundTint="#7A7A7A"
-            android:text="Просрочена"
+            android:text=""
             android:textSize="12dp"
             android:enabled="false"
             android:layout_marginRight="10dp"
