@@ -38,7 +38,7 @@ public class Auth_activity extends AppCompatActivity {
 
     TextInputEditText etlogin, etpassword;
     CheckBox save_me;
-    Button butLogin, butExit;
+    Button butLogin, butExit, butSettings;
     Call<LoginResponse> call;
     private boolean isAutoLoginAttempt = false;
 
@@ -52,6 +52,7 @@ public class Auth_activity extends AppCompatActivity {
         butLogin = findViewById(R.id.loginButton);
         butExit = findViewById(R.id.exitButton);
         save_me = findViewById(R.id.save_me);
+        butSettings = findViewById(R.id.settingsButton);
 
         // Восстановление состояния чекбокса
         restoreCheckboxState();
@@ -64,6 +65,11 @@ public class Auth_activity extends AppCompatActivity {
         butLogin.setOnClickListener(v -> {
             if (validateInput()) return;
             performManualLogin();
+        });
+
+        butSettings.setOnClickListener(v -> {
+            Intent settings = new Intent(Auth_activity.this, SettingsActivity.class);
+            startActivity(settings);
         });
     }
 
@@ -101,8 +107,14 @@ public class Auth_activity extends AppCompatActivity {
 
     private void login(String login, String password, boolean isAutoLogin) {
         LoginRequest loginRequest = new LoginRequest(login.trim(), password.trim());
-        ApiService apiService = RetrofitClient.getApiService();
+        if(!RetrofitClient.checkHost(Auth_activity.this)) {
+            showError("Хост не найден, укажите его в настройках");
+            return;
+        }
+
+        ApiService apiService = RetrofitClient.getApiService(this);
         call = apiService.loginUser(loginRequest);
+
 
         call.enqueue(new Callback<LoginResponse>() {
             @Override
@@ -148,7 +160,7 @@ public class Auth_activity extends AppCompatActivity {
                             return;
                         }
                         String token = task.getResult();
-                        ApiService apiService = RetrofitClient.getApiService();
+                        ApiService apiService = RetrofitClient.getApiService(Auth_activity.this);
                         RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
                         request.deviceToken = token;
                         String manufacturer = Build.MANUFACTURER;
@@ -232,7 +244,7 @@ public class Auth_activity extends AppCompatActivity {
     }
 
     private void sendTokenToServer(String token, String firstName, String lastName) {
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(this);
         RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
         request.deviceToken = token;
         String manufacturer = Build.MANUFACTURER;

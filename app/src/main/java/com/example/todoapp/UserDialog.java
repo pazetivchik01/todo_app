@@ -96,7 +96,7 @@ public class UserDialog extends Dialog {
     }
     private void initUserList() {
         try {
-            ApiService apiService = RetrofitClient.getApiService();
+            ApiService apiService = RetrofitClient.getApiService(getContext());
             Call<List<User>> call = apiService.getAllUsers();
 
             call.enqueue(new Callback<List<User>>() {

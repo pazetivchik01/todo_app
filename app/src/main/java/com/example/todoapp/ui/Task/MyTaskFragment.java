@@ -88,9 +88,7 @@ public class MyTaskFragment extends Fragment {
                 loadMyTasks();
                 swipeRefreshLayout.setRefreshing(false);
             }
-
         });
-
         return view;
     }
 
@@ -115,7 +113,7 @@ public class MyTaskFragment extends Fragment {
                 if(cardsContainer != null){
                     cardsContainer.removeAllViews();
                 }
-                ApiService apiService = RetrofitClient.getApiService();
+                ApiService apiService = RetrofitClient.getApiService(getContext());
                 Call<List<Task>> call = apiService.getAssignedTasks();
 
                 call.enqueue(new Callback<List<Task>>() {
@@ -142,13 +140,8 @@ public class MyTaskFragment extends Fragment {
 
 
     }
-
-
     public MyTaskFragment() {
-        // Required empty public constructor
     }
-
-
     private void showTasks(List<Task> tasks) {
         getActivity().runOnUiThread(new Runnable() {
             @Override
@@ -196,15 +189,14 @@ public class MyTaskFragment extends Fragment {
                         if (Objects.requireNonNull(sdfInput.parse(task.getDueDate())).before(java.sql.Date.valueOf(String.valueOf(LocalDate.now())))) {
                             continue;
                         }
-
+                        countPerson.setText(String.valueOf(task.getAssignments().size()));
                         if (task.isConfirmed() && !task.isStatus()) {
                             btnStatus.setText("На проверке");
                             btnStatus.setBackgroundColor(Color.rgb(255, 255, 0));
                             btnStatus.setTextColor(Color.BLACK);
                         }
-                        if (!task.isStatus()) {
+                        else if (!task.isStatus()) {
                             btnStatus.setText("В работе");
-                            countPerson.setText(String.valueOf(task.getAssignments().size()));
 
                             if (tasks.indexOf(task) < tasks.size() - 1) {
                                 View divider = new View(getContext());
@@ -300,7 +292,7 @@ public class MyTaskFragment extends Fragment {
         Snackbar.make(getView(), info, Snackbar.LENGTH_LONG).show();
     }
     private void sendTaskToReview(int taskId){
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getContext());
         Call<String> call = apiService.confirmedTask(taskId, true);
         call.enqueue(new Callback<String>() {
             @Override

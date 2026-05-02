@@ -1,25 +1,43 @@
 package com.example.todoapp;
 
+import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
+import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
-import java.util.concurrent.TimeUnit;
 
 public class RetrofitClient {
-    public static final String BASE_URL = "http://192.168.1.6:5131/api/";
+
+    public static String BASE_URL = "";
     private static Retrofit retrofit = null;
     private static String authToken = null;
 
-    // Установка токена (вызывать после успешного входа)
     public static void setAuthToken(String token) {
         authToken = token;
-        retrofit = null; // Сбросить клиент для применения нового токена
+        retrofit = null;
     }
 
-    public static ApiService getApiService() {
+    public static boolean checkHost(Activity activity) {
+        if (BASE_URL.isEmpty()) {
+            SharedPreferences sp = activity.getApplicationContext().getSharedPreferences("ip", Context.MODE_PRIVATE);
+            BASE_URL = sp.getString("host", "");
+            return !BASE_URL.isEmpty();
+        }
+        return true;
+    }
+
+    public static void setBaseUrl(String newUrl) {
+        if (!newUrl.equals(BASE_URL)) {
+            BASE_URL = newUrl;
+            retrofit = null;
+        }
+    }
+
+    public static ApiService getApiService(Context context) {
         if (retrofit == null) {
-            // Логирование запросов
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BODY);
 
@@ -29,7 +47,7 @@ public class RetrofitClient {
                     .readTimeout(5, TimeUnit.SECONDS)
                     .writeTimeout(5, TimeUnit.SECONDS);
 
-            // Добавляем интерсептор для авторизации, если токен есть
+
             if (authToken != null && !authToken.isEmpty()) {
                 clientBuilder.addInterceptor(new AuthInterceptor(authToken));
             }

@@ -81,7 +81,7 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
             return;
         }
 
-        ApiService apiService = RetrofitClient.getApiService();
+        ApiService apiService = RetrofitClient.getApiService(getApplicationContext());
 
         RegisterDeviceTokenRequest request = new RegisterDeviceTokenRequest();
         request.deviceToken = token;
