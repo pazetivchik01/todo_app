@@ -176,7 +176,10 @@ public class MainActivity extends AppCompatActivity {
         int currentDestinationId = Objects.requireNonNull(navController.getCurrentDestination()).getId();
 
         MenuItem item = menu.findItem(R.id.action_filter);
-        item.setVisible(currentDestinationId == R.id.nav_home);
+        if (item != null) {
+            item.setVisible(currentDestinationId == R.id.nav_home);
+        }
+
         return super.onPrepareOptionsMenu(menu);
     }
 

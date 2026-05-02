@@ -72,13 +72,6 @@ public class UserDialog extends Dialog {
         }
         initUserList();
 
-        // Кнопка сброса
-//        btnClear.setOnClickListener(v -> {
-//            resetAllFilters();
-//            if (listener != null) {
-//                listener.onFiltersCleared();
-//            }
-//        });
         btnCancel.setOnClickListener(v -> dismiss());
         // Кнопка применения
         btnOk.setOnClickListener(v -> {

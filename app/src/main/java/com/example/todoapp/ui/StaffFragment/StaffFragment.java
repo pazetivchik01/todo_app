@@ -7,12 +7,17 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.os.Bundle;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -22,6 +27,7 @@ import android.widget.Toast;
 
 import com.example.todoapp.ApiService;
 import com.example.todoapp.Auth_activity;
+import com.example.todoapp.MainActivity;
 import com.example.todoapp.Models.StaffRequest;
 import com.example.todoapp.Models.StaffResponse;
 import com.example.todoapp.Models.User;
@@ -45,6 +51,8 @@ import retrofit2.Response;
 public class StaffFragment extends Fragment implements StaffDialog.StaffListener {
 
 
+    private static final int MENU_VIEW_DELETED_ID = 1001;
+    private boolean filterEnabled = false;
     private LinearLayout container;
 
     public static boolean isEditStaff = false;
@@ -59,9 +67,38 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-
+        setHasOptionsMenu(true);
     }
 
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+
+        MenuItem deletedViewItem = menu.findItem(MENU_VIEW_DELETED_ID);
+        if (deletedViewItem == null) {
+            deletedViewItem = menu.add(Menu.NONE, MENU_VIEW_DELETED_ID, Menu.NONE, "Показать удалённых");
+        }
+
+        deletedViewItem.setCheckable(true);
+        deletedViewItem.setChecked(filterEnabled);
+        deletedViewItem.setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER);
+    }
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == MENU_VIEW_DELETED_ID) {
+            boolean newState = !item.isChecked();
+            item.setChecked(newState);
+            filterEnabled = newState;
+
+            if (filterEnabled) {
+                loadUsers();
+            } else {
+                loadUsers();
+            }
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -136,15 +173,20 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
 
             View userView = inflater.inflate(R.layout.staff_card, container, false);
 
-            if(user.getDeletedAt() != null)
-                continue;
+            if (!filterEnabled) {
+                if (user.getDeletedAt() != null)
+                    continue;
+            } else {
+                if (user.getDeletedAt() != null)
+                    userView.setBackgroundColor(Color.GRAY);
+            }
 
             TextView tvName = userView.findViewById(R.id.tv_name_staff);
             TextView tvRole = userView.findViewById(R.id.role);
             TextView tvLogin = userView.findViewById(R.id.login);
 
             tvName.setText(user.getSurname() + " " + user.getFirstName() + " " + user.getLastName());
-            tvRole.setText("Роль — "  + user.getRole());
+            tvRole.setText("Роль — " + user.getRole());
             tvLogin.setText("Логин — " + user.getLogin());
 
             container.addView(userView);
@@ -159,32 +201,101 @@ public class StaffFragment extends Fragment implements StaffDialog.StaffListener
                 divider.setBackgroundColor(Color.LTGRAY);
                 container.addView(divider);
             }
-            userView.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
+            if (user.getDeletedAt() == null) {
+                userView.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
 
-                    StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
-                    dialog.show();
-                    isEditStaff = true;
-                    dialog.btnDelete.setVisibility(View.VISIBLE);
-                    dialog.etPass.setErrorEnabled(false);
-                    dialog.setTitleText("Редактирование");
-                    dialog.setConfirmButtonText("Сохранить");
-                    dialog.setEtName(user.getFirstName());
-                    dialog.setEtSurname(user.getSurname());
-                    dialog.setEtThirdName(user.getLastName());
-                    if(Objects.equals(user.getRole(), "admin"))
-                        dialog.roleSpinner.setSelectedIndex(2);
-                    if(Objects.equals(user.getRole(), "manager"))
-                        dialog.roleSpinner.setSelectedIndex(1);
-                    if(Objects.equals(user.getRole(), "worker"))
-                        dialog.roleSpinner.setSelectedIndex(0);
-                    dialog.setEtLogin(user.getLogin());
-                    dialog.setUserid(user.getUserId());
-                    dialog.etPassword.setHint("Пустое - без изменений");
-                }
-            });
+                        StaffDialog dialog = new StaffDialog(requireContext(), StaffFragment.this);
+                        dialog.show();
+                        isEditStaff = true;
+                        dialog.btnDelete.setVisibility(View.VISIBLE);
+                        dialog.etPass.setErrorEnabled(false);
+                        dialog.setTitleText("Редактирование");
+                        dialog.setConfirmButtonText("Сохранить");
+                        dialog.setEtName(user.getFirstName());
+                        dialog.setEtSurname(user.getSurname());
+                        dialog.setEtThirdName(user.getLastName());
+                        if (Objects.equals(user.getRole(), "admin"))
+                            dialog.roleSpinner.setSelectedIndex(2);
+                        if (Objects.equals(user.getRole(), "manager"))
+                            dialog.roleSpinner.setSelectedIndex(1);
+                        if (Objects.equals(user.getRole(), "worker"))
+                            dialog.roleSpinner.setSelectedIndex(0);
+                        dialog.setEtLogin(user.getLogin());
+                        dialog.setUserid(user.getUserId());
+                        dialog.etPassword.setHint("Пустое - без изменений");
+                    }
+                });
+            } else if(user.getDeletedAt() != null){
+                userView.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+
+                        new AlertDialog.Builder(getContext())
+                                .setTitle("Разблокировка пользователя")
+                                .setMessage("Вы действительно желаете разблокировать пользователя?")
+                                .setPositiveButton("Да", (dialog, which) -> {
+                                    ApiService apiService = RetrofitClient.getApiService(getContext());
+                                    StaffRequest request = new StaffRequest(user.getUserId());
+                                    Call<StaffResponse> call = apiService.softDeleteUser(request);
+                                    call.enqueue(new Callback<StaffResponse>() {
+                                        @Override
+                                        public void onResponse(Call<StaffResponse> call, Response<StaffResponse> response) {
+                                            if (response.isSuccessful()) {
+                                                StaffResponse staffResponse = response.body();
+                                                if (staffResponse != null && response.code() == 200) {
+
+                                                    Toast.makeText(requireContext(), "Сотрудник " +
+                                                            staffResponse.getSurname() + " " +
+                                                            staffResponse.getFirstName() +
+                                                            " возвращён", Toast.LENGTH_SHORT).show();
+
+                                                } else {
+                                                    Toast.makeText(requireContext(),
+                                                            "Ошибка: " + staffResponse.getMessage(),
+                                                            Toast.LENGTH_SHORT).show();
+                                                }
+                                                loadUsers();
+                                            } else {
+                                                if (response.code() == 405) {
+                                                    showError("Method is not allowed");
+                                                }
+                                                String errorMessage = "Ошибка при востановлении данных сотрудника"; // Сообщение по умолчанию
+
+                                                if (response.errorBody() != null) {
+                                                    try {
+                                                        JsonObject errorJson = new JsonParser().parse(response.errorBody().string()).getAsJsonObject();
+                                                        if (errorJson.has("Message")) {
+                                                            errorMessage = errorJson.get("Message").getAsString();
+                                                        }
+                                                    } catch (Exception e) {
+                                                        Log.e("API_ERROR", "Ошибка парсинга ответа", e);
+                                                    }
+                                                }
+                                                loadUsers();
+                                                showError(errorMessage);
+                                            }
+                                        }
+
+                                        @Override
+                                        public void onFailure(Call<StaffResponse> call, Throwable t) {
+                                            Log.e("API", t.getMessage());
+                                            Snackbar.make(getView(), t.getMessage(), Snackbar.LENGTH_LONG)
+                                                    .setAction("Action", null)
+                                                    .show();
+                                            logoutAndShowAuth();
+                                        }
+                                    });
+                                })
+                                .setNegativeButton("Нет", null)
+                                .show();
+
+                    }
+                });
+            }
         }
+
 
         if (users.isEmpty()) {
             TextView emptyView = new TextView(getContext());
