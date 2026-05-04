@@ -133,9 +133,10 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
         isImportant.setChecked(state);
     }
 
-    public void setSelectUser(List<Integer> usersId){
-        if(userDialog != null){
-            userDialog.selectedUser = usersId;
+    public void setSelectUser(List<Integer> usersId) {
+        idUser = new ArrayList<>(usersId);
+        if (userDialog != null) {
+            userDialog.selectedUser = new ArrayList<>(usersId);
         }
     }
 
@@ -308,27 +309,31 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
 
     }
     private void updateTaskAssignments() {
-        // Помечаем существующие назначения как удаляемые, если их нет в новом списке
-        for (Task.TaskAssignments assignment : taskAssignments) {
-            if (!idUser.contains(assignment.userId)) {
-                assignment.toDelete = true;
-            } else {
-                assignment.toDelete = false; // Убираем пометку на удаление
-            }
+        // ❌ Убрать эти строки — idUser уже актуален из onUsersApplied
+        // if (userDialog != null && userDialog.selectedUser != null) {
+        //     idUser = new ArrayList<>(userDialog.selectedUser);
+        // }
+
+        Log.d("UPDATE_ASSIGNMENTS", "idUser: " + idUser);
+        Log.d("UPDATE_ASSIGNMENTS", "taskAssignments before: " + taskAssignments.size());
+
+        // Собираем существующие userId
+        List<Integer> existingUserIds = new ArrayList<>();
+        for (Task.TaskAssignments a : taskAssignments) {
+            if (a.userId != null) existingUserIds.add(a.userId);
         }
 
-        // Добавляем новые назначения для пользователей, которых ещё нет
+        // Помечаем существующие
+        for (Task.TaskAssignments assignment : taskAssignments) {
+            boolean isSelected = idUser.contains(assignment.userId);
+            assignment.toDelete = !isSelected;
+            Log.d("UPDATE_ASSIGNMENTS",
+                    "userId=" + assignment.userId + " toDelete=" + assignment.toDelete);
+        }
+
+        // Добавляем новых
         for (Integer userId : idUser) {
-            boolean exists = false;
-            for (Task.TaskAssignments assignment : taskAssignments) {
-                if (assignment.userId.equals(userId) && !assignment.toDelete) {
-                    exists = true;
-                    break;
-                }
-            }
-
-
-            if (!exists) {
+            if (!existingUserIds.contains(userId)) {
                 Task.TaskAssignments newAssignment = new Task.TaskAssignments();
                 newAssignment.userId = userId;
                 newAssignment.toDelete = false;
@@ -337,6 +342,7 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
                 newAssignment.assignedBy = null;
                 newAssignment.assignedAt = null;
                 taskAssignments.add(newAssignment);
+                Log.d("UPDATE_ASSIGNMENTS", "added new userId=" + userId);
             }
         }
     }
@@ -438,12 +444,15 @@ public class TaskDialog extends Dialog implements UserDialog.UserListener {
     }
     @Override
     public void onUsersApplied(List<Integer> usersId) {
-        idUser = usersId;
+        idUser = new ArrayList<>(usersId);
     }
 
     @Override
     public void onUsersClear() {
         idUser.clear();
+        if (userDialog != null) {
+            userDialog.selectedUser.clear();
+        }
     }
     private void showError(String message) {
         Log.d("FUNC", message);

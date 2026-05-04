@@ -76,12 +76,11 @@ public class UserDialog extends Dialog {
         // Кнопка применения
         btnOk.setOnClickListener(v -> {
             idUser = getSelectionUser();
+            selectedUser = new ArrayList<>(idUser);
 
             if (listener != null) {
-                listener.onUsersApplied(
-                        idUser
-                );
-                if(idUser.isEmpty())
+                listener.onUsersApplied(idUser);
+                if (idUser.isEmpty())
                     listener.onUsersClear();
             }
             dismiss();
@@ -97,6 +96,8 @@ public class UserDialog extends Dialog {
                 public void onResponse(Call<List<User>> call, Response<List<User>> response) {
                     if (response.isSuccessful() && response.body() != null) {
                         List<User> users = response.body();
+
+                        // ✅ Сначала добавляем ВСЕ чекбоксы
                         for (User user : users) {
                             String userName = "";
                             if (user.getSurname() != null && !user.getSurname().isEmpty()) {
@@ -110,19 +111,20 @@ public class UserDialog extends Dialog {
                             }
                             userName = userName.trim();
 
-                            Log.d("userName", userName);
                             CheckBox checkBox = new CheckBox(getContext());
                             checkBox.setText(userName);
                             checkBox.setTag(user.getUserId());
-                            checkBox.setTextColor(Color.rgb(0,0,0));
-                            // Добавляем CheckBox в контейнер
+                            checkBox.setTextColor(Color.rgb(0, 0, 0));
                             userContainer.addView(checkBox);
-                            if(isEditTask){
-                                setSelectionUser(selectedUser);
-                            }
                         }
+
+                        // ✅ Потом ОДИН РАЗ устанавливаем выбранных
+                        if (isEditTask && !selectedUser.isEmpty()) {
+                            setSelectionUser(selectedUser);
+                        }
+
                     } else {
-                        showError("Ошибка при пользователей (метод)");
+                        showError("Ошибка при получении пользователей (метод)");
                         dismiss();
                     }
                 }

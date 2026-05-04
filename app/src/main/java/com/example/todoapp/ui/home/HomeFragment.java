@@ -395,9 +395,9 @@ public class HomeFragment extends Fragment implements TaskDialog.TaskListener, C
             taskDialog.setEndDate(stringToCalendar(task.getDueDate(), p));
 
             if (task.getDueTime() != null) {
-                String pattern = "HH:mm:ss";
-                taskDialog.timeEnd = stringToCalendar(task.getDueTime(), pattern);
-                taskDialog.setEndTime(stringToCalendar(task.getDueTime(), pattern));
+                String timePattern = task.getDueTime().length() > 5 ? "HH:mm:ss" : "HH:mm";
+                taskDialog.timeEnd = stringToCalendar(task.getDueTime(), timePattern);
+                taskDialog.setEndTime(stringToCalendar(task.getDueTime(), timePattern));
             }
 
         } catch (ParseException e) {

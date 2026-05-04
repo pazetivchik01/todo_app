@@ -214,7 +214,7 @@ public class MyTaskFragment extends Fragment {
                                     showBottomSheet(task.getTaskId(), tvTitle.getText().toString(),
                                             task.getDescription(), task.isImportant(),
                                             tvStartDate.getText().toString(),
-                                            tvEndDate.getText().toString(), task.getAssignments().size(),
+                                            tvEndDate.getText().toString(), task.getDueTime(), task.getAssignments().size(),
                                             cardsContainer);
                                 }
                             });
@@ -242,7 +242,7 @@ public class MyTaskFragment extends Fragment {
         cardsContainer.addView(emptyView);
     }
     private void showBottomSheet(int taskId, String title, String description, boolean isImportnant,
-                                 String startDate, String endDate,
+                                 String startDate, String endDate, String dueTime,
             int personCount
             ,View cardView) {
 
@@ -261,7 +261,7 @@ public class MyTaskFragment extends Fragment {
         tvDescription.setText(description);
         tvImportnant.setText("Степень важности задачи: " + (isImportnant? "Важная" : "Не важная" ));
         tvStartDate.setText(startDate);
-        tvEndDate.setText(endDate);
+        tvEndDate.setText(endDate + (dueTime.isEmpty() ? "" : dueTime));
         tvCountPerson.setText("Количество сотрудников учавствующих в задаче - " + String.valueOf(personCount));
 
         // Закрытие Bottom Sheet
